@@ -122,8 +122,10 @@ class Home:
             for r in bh.rooms:
                 fid = full(brand, r.id)
                 hid = ov["room_map"].get(fid) or f"home:{slug(r.name)}"
-                room = rooms.setdefault(hid, {"id": hid, "name": r.name, "aliases": [], "sources": []})
+                room = rooms.setdefault(hid, {"id": hid, "name": r.name, "aliases": [], "sources": [],
+                                              "brand_aliases": []})
                 room["sources"].append(fid)
+                room["brand_aliases"] += list(getattr(r, "aliases", []))
                 brand_room[fid] = hid
 
         for hid, o in ov["rooms"].items():
@@ -132,7 +134,7 @@ class Home:
         for hid, room in rooms.items():
             o = ov["rooms"].get(hid, {})
             room["name"] = o.get("name") or room["name"]
-            room["aliases"] = list(o.get("aliases", []))
+            room["aliases"] = list(dict.fromkeys([*room.pop("brand_aliases", []), *o.get("aliases", [])]))
 
         devices: dict[str, dict] = {}
         scenes: dict[str, dict] = {}
@@ -146,7 +148,7 @@ class Home:
                 devices[fid] = {
                     "id": fid, "brand": brand,
                     "name": o.get("name") or d.name,
-                    "aliases": list(o.get("aliases", [])),
+                    "aliases": list(dict.fromkeys([*getattr(d, "aliases", []), *o.get("aliases", [])])),
                     "room": room, "kind": d.kind,
                     "capabilities": copy.deepcopy(d.capabilities),
                     "state": copy.deepcopy(d.state),
@@ -424,8 +426,10 @@ class Home:
 
     def add_alias(self, device_id: str, alias: str) -> None:
         """Remember what the user called it, so the question isn't asked again."""
-        current = self.devices.get(device_id, {}).get("aliases", [])
-        if alias and alias not in current:
+        if device_id not in self.devices:
+            raise HomeError("unknown_device", device_id)
+        current = self.overrides["devices"].get(device_id, {}).get("aliases", [])
+        if alias and alias not in self.devices[device_id]["aliases"]:
             self.update_device(device_id, aliases=[*current, alias])
 
     def update_site(self, site_id: str, room: Optional[str] = "", announce: Optional[bool] = None) -> None:
@@ -439,6 +443,14 @@ class Home:
         if announce is not None:
             o["announce"] = bool(announce)
         self._save()
+
+    def saw_site(self, site_id: Optional[str]) -> bool:
+        """An OVOS device spoke to the home: list it for the panel."""
+        if not site_id or site_id == "unknown" or site_id in self.overrides["sites"]:
+            return False
+        self.overrides["sites"][site_id] = {}
+        self._save()
+        return True
 
     def update_announce(self, rules: dict) -> None:
         if not isinstance(rules, dict):

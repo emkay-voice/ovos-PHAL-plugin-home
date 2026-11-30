@@ -36,9 +36,10 @@ Everything stays in the house: brands talk to devices and hubs on the LAN. A bra
 ```
 
 - Brands report their own rooms. The manager **merges rooms with the same name automatically** across brands into one home room (IKEA's "Stue" and Hue's "Stue" are the same room). Simple first: no questions asked. The panel can split them again for the rare case where that's wrong.
-- **An OVOS device has a room too.** Each OVOS device or satellite is placed in a room in the panel (stored against its session `site_id`), so "turn off the light" said to the Emkay in the kitchen means the kitchen.
+- **An OVOS device has a room too.** Each OVOS device or satellite is placed in a room in the panel (stored against its session `site_id`), so "turn off the light" said to the Emkay in the kitchen means the kitchen. The manager lists an OVOS device for the panel the first time a request comes from it.
 - Devices from brands without rooms (Shelly) get their room from the user, in the panel.
 - `name` is what the user calls it, in their language. The manager never translates names.
+- `aliases` are other names for it: the ones the brand already knows (Home Assistant's aliases for an area or an entity) and the ones the user gives in the panel or by answering a "which one?".
 
 ### 1.3 Devices
 

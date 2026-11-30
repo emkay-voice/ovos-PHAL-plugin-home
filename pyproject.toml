@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-PHAL-plugin-home"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "OpenVoiceOS PHAL plugin: one home for OVOS - lights, heat, sensors, scenes and events from IKEA, Hue, Shelly, Home Assistant and more behind one bus contract, all in the house"
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -38,3 +38,7 @@ ovos-PHAL-plugin-home = "ovos_phal_plugin_home:HomePlugin"
 
 [tool.setuptools]
 packages = ["ovos_phal_plugin_home"]
+
+[tool.setuptools.package-data]
+# controlpanel.json: the page "Home" in ovos-control-panel, read by the panel as data
+ovos_phal_plugin_home = ["controlpanel.json", "controlpanel.svg", "locale/*/controlpanel.json"]

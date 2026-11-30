@@ -30,6 +30,18 @@ Made for [Emkay](https://emkay.ai), but it's a plain OVOS PHAL plugin that any O
 
 All messages, fields and units are in [SPEC.md](SPEC.md).
 
+## In the control panel
+
+With [ovos-control-panel](https://github.com/OpenVoiceOS/ovos-control-panel) the plugin brings a page, **Home**, described in `controlpanel.json` and drawn by the panel (no code of the plugin runs in the panel):
+
+- every device, by room, with its state and an on/off button; rename it to what you call it
+- move a device to another room, and make new rooms for devices that come without one
+- where each OVOS device stands, and whether it says what happens in the house
+- which events are said out loud (water and smoke always are)
+- the brands, and pairing with a hub ("press the button on the hub now")
+
+The page speaks every Emkay language: Catalan, Danish, Dutch, English, French, Galician, German, Italian, Portuguese (Portugal and Brazil), Spanish and Basque.
+
 ## Install
 
 ```

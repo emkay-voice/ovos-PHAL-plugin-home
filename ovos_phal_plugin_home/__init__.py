@@ -32,6 +32,7 @@ from ovos_utils.log import LOG
 from .brand import (CONTRACT, ENTRY_POINT_GROUP, BrandError, BrandHome, BrandStorage,
                     Device, FoundHub, HomeBrand, Result, Room, Scene)
 from .home import Home, HomeError
+from .panel import Panel
 
 PLUGIN = "ovos-PHAL-plugin-home"
 
@@ -66,6 +67,7 @@ class HomePlugin(PHALPlugin):
         self.timeout = float(self.config.get("timeout", 10))
         self.folder = data_folder(self.config)
         self.home = Home(self.folder)
+        self.panel = Panel(self)
         self.lock = threading.RLock()
         self.status: dict[str, str] = {}
 
@@ -92,6 +94,26 @@ class HomePlugin(PHALPlugin):
             "ovos.home.device.update": self.handle_device_update,
             "ovos.home.site.update": self.handle_site_update,
             "ovos.home.announce.update": self.handle_announce_update,
+            # the control panel's page (controlpanel.json)
+            "ovos.home.panel.status": lambda m: self._read(self.panel.status),
+            "ovos.home.panel.brands": lambda m: self._read(self.panel.brands),
+            "ovos.home.panel.devices": lambda m: self._read(self.panel.devices),
+            "ovos.home.panel.rooms": lambda m: self._read(self.panel.rooms),
+            "ovos.home.panel.sites": lambda m: self._read(self.panel.sites),
+            "ovos.home.panel.options.devices": lambda m: self._read(self.panel.options, "devices"),
+            "ovos.home.panel.options.rooms": lambda m: self._read(self.panel.options, "rooms"),
+            "ovos.home.panel.options.sites": lambda m: self._read(self.panel.options, "sites"),
+            "ovos.home.panel.announce.get": lambda m: self._read(self.panel.announce),
+            "ovos.home.panel.blank": lambda m: {},
+            "ovos.home.panel.announce.set": self.handle_panel_announce,
+            "ovos.home.panel.toggle": self.handle_panel_toggle,
+            "ovos.home.panel.device.rename": self.handle_panel_device_rename,
+            "ovos.home.panel.device.room": self.handle_panel_device_room,
+            "ovos.home.panel.room.rename": self.handle_panel_room_rename,
+            "ovos.home.panel.room.add": self.handle_panel_room_add,
+            "ovos.home.panel.site.set": self.handle_panel_site,
+            "ovos.home.panel.pair": self.handle_panel_pair,
+            "ovos.home.panel.unpair": self.handle_panel_unpair,
         }
         for msg_type, handler in handlers.items():
             self.bus.on(msg_type, self._safe(msg_type, handler))
@@ -174,6 +196,11 @@ class HomePlugin(PHALPlugin):
 
     def _safe(self, msg_type, handler):
         def run(message: Message):
+            site = (message.context or {}).get("session", {}).get("site_id") \
+                if isinstance((message.context or {}).get("session"), dict) else None
+            if site and not msg_type.startswith("ovos.home.panel."):
+                with self.lock:
+                    self.home.saw_site(site)
             try:
                 data = handler(message)
             except HomeError as e:
@@ -184,6 +211,10 @@ class HomePlugin(PHALPlugin):
                 LOG.exception(f"{PLUGIN}: {msg_type} failed")
                 data = {"ok": False, "error": {"code": "error", "message": str(e)}}
             if data is not None:
+                err = data.get("error")
+                if isinstance(err, dict) and msg_type.startswith("ovos.home.panel."):
+                    # the panel shows a page label, or the text as it is
+                    data["error"] = err["code"] if err["code"].startswith("home.") else err["message"]
                 self.bus.emit(message.response(data))
         return run
 
@@ -323,6 +354,61 @@ class HomePlugin(PHALPlugin):
     def handle_announce_update(self, message):
         self._admin(self.home.update_announce, message.data.get("rules"))
         return {"ok": True}
+
+    # ---- the control panel's page --------------------------------------------
+
+    def _read(self, fn, *args):
+        with self.lock:
+            return fn(*args)
+
+    def handle_panel_announce(self, message):
+        self._admin(self.panel.set_announce, message.data)
+        return {"ok": True}
+
+    def handle_panel_toggle(self, message):
+        did = message.data.get("id", "")
+        with self.lock:
+            dev = self.home.devices.get(did)
+        if dev is None:
+            raise HomeError("unknown_device", did)
+        on = not bool(dev["state"].get("on"))
+        return self.handle_set(Message("ovos.home.set", {"target": {"devices": [did]}, "set": {"on": on}}))
+
+    def handle_panel_device_rename(self, message):
+        self._admin(self.home.update_device, message.data.get("id", ""), name=message.data.get("name"))
+        return {"ok": True}
+
+    def handle_panel_device_room(self, message):
+        room = message.data.get("room") or None
+        self._admin(self.home.update_device, message.data.get("device", ""), room=room)
+        return {"ok": True}
+
+    def handle_panel_room_rename(self, message):
+        self._admin(self.home.update_room, message.data.get("id", ""), name=message.data.get("name"))
+        return {"ok": True}
+
+    def handle_panel_room_add(self, message):
+        rid = self._admin(self.home.update_room, None, name=(message.data.get("name") or "").strip())
+        return {"ok": True, "id": rid}
+
+    def handle_panel_site(self, message):
+        d = message.data
+        self._admin(self.home.update_site, d.get("site", ""), d.get("room") or None, bool(d.get("announce", True)))
+        return {"ok": True}
+
+    def handle_panel_pair(self, message):
+        """Find the brand's hub on the LAN and pair with the first one."""
+        brand = self.brands.get(message.data.get("id", ""))
+        if brand is None:
+            raise HomeError("unknown_brand", str(message.data.get("id")))
+        hubs = self._run(brand.discover())
+        hub = next((h for h in hubs if not h.paired), None)
+        if hub is None:
+            raise HomeError("home.err.nohub", "no hub found on the network")
+        return self.handle_pair(Message("ovos.home.brand.pair", {"brand": brand.name, "hub": hub.id}))
+
+    def handle_panel_unpair(self, message):
+        return self.handle_unpair(Message("ovos.home.brand.unpair", {"brand": message.data.get("id", "")}))
 
     # ---- life cycle ---------------------------------------------------------
 

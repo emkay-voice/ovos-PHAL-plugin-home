@@ -57,6 +57,7 @@ CAPABILITIES = set(SETTABLE.values()) | READ_ONLY
 class Room:
     id: str
     name: str
+    aliases: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -68,6 +69,7 @@ class Device:
     state: dict[str, Any] = field(default_factory=dict)
     room: Optional[str] = None          # the brand's own room id
     available: bool = True
+    aliases: list[str] = field(default_factory=list)   # other names the brand knows it by
 
 
 @dataclass

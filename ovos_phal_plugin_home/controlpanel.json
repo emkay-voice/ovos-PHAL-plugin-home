@@ -1,0 +1,130 @@
+{
+ "controlpanel": 1,
+ "id": "home",
+ "title": "home.title",
+ "heading": "home.heading",
+ "group": "everyday",
+ "order": 20,
+ "icon": "controlpanel.svg",
+ "bus": "ovos.home.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "home.intro"
+  },
+  {
+   "type": "status",
+   "query": "ovos.home.panel.status",
+   "refresh": 30,
+   "rows": [
+    {"label": "home.status.devices", "value": "{devices}"},
+    {"label": "home.status.rooms", "value": "{rooms}"},
+    {"label": "home.status.problems", "value": "{problems}", "when": "problems"},
+    {"text": "home.status.empty", "when": "empty"}
+   ]
+  },
+  {
+   "type": "list",
+   "heading": "home.devices.heading",
+   "query": "ovos.home.panel.devices",
+   "key": "id",
+   "title": "{name}",
+   "text": "{room}",
+   "meta": "home.device.meta",
+   "empty": "home.devices.empty",
+   "filter": {"by": "room", "label": "home.devices.filter"},
+   "rename": {"field": "name", "send": "ovos.home.panel.device.rename", "label": "common.rename", "max_length": 80},
+   "refresh": 10,
+   "actions": [
+    {"label": "home.device.toggle", "send": "ovos.home.panel.toggle", "when": "toggle", "privileged": false}
+   ]
+  },
+  {
+   "type": "form",
+   "heading": "home.move.heading",
+   "query": "ovos.home.panel.blank",
+   "fields": [
+    {"name": "device", "label": "home.move.device", "type": "select", "required": true,
+     "options_from": {"query": "ovos.home.panel.options.devices", "items": "items", "value": "value", "label": "label"}},
+    {"name": "room", "label": "home.move.room", "type": "select",
+     "options_from": {"query": "ovos.home.panel.options.rooms", "items": "items", "value": "value", "label": "label"}}
+   ],
+   "save": {"send": "ovos.home.panel.device.room", "label": "home.move.button"}
+  },
+  {
+   "type": "list",
+   "heading": "home.rooms.heading",
+   "query": "ovos.home.panel.rooms",
+   "key": "id",
+   "title": "{name}",
+   "meta": "home.room.meta",
+   "empty": "home.rooms.empty",
+   "rename": {"field": "name", "send": "ovos.home.panel.room.rename", "label": "common.rename", "max_length": 80}
+  },
+  {
+   "type": "form",
+   "heading": "home.newroom.heading",
+   "query": "ovos.home.panel.blank",
+   "fields": [
+    {"name": "name", "label": "home.newroom.name", "type": "text", "required": true, "max_length": 80,
+     "hint": "home.newroom.hint"}
+   ],
+   "save": {"send": "ovos.home.panel.room.add", "label": "home.newroom.button"}
+  },
+  {
+   "type": "list",
+   "heading": "home.sites.heading",
+   "query": "ovos.home.panel.sites",
+   "key": "id",
+   "title": "{id}",
+   "text": "{room}",
+   "meta": "home.site.meta",
+   "empty": "home.sites.empty"
+  },
+  {
+   "type": "form",
+   "heading": "home.site.heading",
+   "query": "ovos.home.panel.blank",
+   "fields": [
+    {"name": "site", "label": "home.site.site", "type": "select", "required": true,
+     "options_from": {"query": "ovos.home.panel.options.sites", "items": "items", "value": "value", "label": "label"}},
+    {"name": "room", "label": "home.site.room", "type": "select",
+     "options_from": {"query": "ovos.home.panel.options.rooms", "items": "items", "value": "value", "label": "label"}},
+    {"name": "announce", "label": "home.site.announce", "type": "checkbox", "default": true}
+   ],
+   "save": {"send": "ovos.home.panel.site.set"}
+  },
+  {
+   "type": "form",
+   "heading": "home.announce.heading",
+   "query": "ovos.home.panel.announce.get",
+   "fields": [
+    {"name": "contact_opened", "label": "home.announce.contact", "type": "checkbox", "default": false},
+    {"name": "motion_detected", "label": "home.announce.motion", "type": "checkbox", "default": false},
+    {"name": "button_pressed", "label": "home.announce.button", "type": "checkbox", "default": false},
+    {"name": "battery_low", "label": "home.announce.battery", "type": "checkbox", "default": false},
+    {"name": "device_unavailable", "label": "home.announce.gone", "type": "checkbox", "default": false}
+   ],
+   "save": {"send": "ovos.home.panel.announce.set"}
+  },
+  {
+   "type": "text",
+   "text": "home.announce.alarms"
+  },
+  {
+   "type": "list",
+   "heading": "home.brands.heading",
+   "query": "ovos.home.panel.brands",
+   "key": "id",
+   "title": "{name}",
+   "text": "{status@home.brandstatus}",
+   "meta": "home.brand.meta",
+   "empty": "home.brands.empty",
+   "actions": [
+    {"label": "home.brand.pair", "send": "ovos.home.panel.pair", "when": "can_pair", "done": "home.brand.paired"},
+    {"label": "home.brand.unpair", "send": "ovos.home.panel.unpair", "when": "can_unpair",
+     "confirm": "home.brand.unpair.sure"}
+   ]
+  }
+ ]
+}
