@@ -184,7 +184,7 @@ Response: `{"ok": true, "results": [{"id": "dirigera:1a2b3c", "ok": true}, …]}
 | `device.unavailable` / `device.available` | notice | – |
 
 - **`announce`** is decided by the manager from the user's settings, so all OVOS devices agree on what is said. Defaults: `alarm` on, everything else off. The skill says it, in the user's language – the manager has no spoken text.
-- **Where it is said** *(to be decided, see part 5)*: every OVOS device in the house, or can a single device be told "not here"?
+- **Where it is said**: alarms on every OVOS device, always. Everything else only on devices where "Say what happens in the house here" is on (`ovos.home.site.update` with `announce: true|false`).
 - `button.pressed` is how an IKEA, Hue or Shelly button can start something in OVOS.
 
 ### 2.5 Administration (control panel)
@@ -197,7 +197,7 @@ Response: `{"ok": true, "results": [{"id": "dirigera:1a2b3c", "ok": true}, …]}
 | `ovos.home.brand.unpair` | `{brand, hub}` | forget the hub and its key |
 | `ovos.home.room.update` | `{id, name?, aliases?, merge_with?, split?}` | rename, merge, split rooms |
 | `ovos.home.device.update` | `{id, name?, aliases?, room?}` | name, aliases, room |
-| `ovos.home.site.update` | `{site_id, room}` | which room an OVOS device or satellite stands in |
+| `ovos.home.site.update` | `{site_id, room?, announce?}` | which room an OVOS device or satellite stands in, and whether it says what happens in the house |
 | `ovos.home.announce.update` | `{rules}` | which events are announced, per type and room |
 
 ### 2.6 HiveMind and who may do what
@@ -267,19 +267,16 @@ A brand talks to the LAN only. If it needs the internet (a cloud API), `needs_in
 - Energy overviews over time (only the current `power`/`energy` now).
 - Several houses.
 
-## 5. Decisions and open questions
+## 5. Decisions
 
 Decided:
 
 1. **Rooms with the same name are merged automatically.** Simple first; the panel can split them. Whoever wants more control has Home Assistant.
 2. **Finding names happens in the manager** (`ovos.home.find`), with the room of the device that heard it first, and a question back instead of a guess.
 3. **Colour is HS only in the contract**; colour names are the skill's, per language.
+4. **Where events are said: alarms (leak, smoke) are always said on every OVOS device; everything else can be turned off per device** with one switch, "Say what happens in the house here: yes/no" (stored against the device's `site_id`).
 5. **Home Assistant as a brand mirrors exactly the entities HA exposes to voice assistants** (Settings → Voice assistants → Expose), with HA's areas as rooms. One list, kept in HA, no second list in the panel.
 6. **The entry point group is `opm.home`**, shaped like OPM's own so it can become an OPM plugin type later.
-
-Still open:
-
-4. **Where events are said.** When the water sensor goes off at 3 at night, every OVOS device in the house says so – including the Emkay in the children's room. Should a single device be able to say "not here" (or "not at night")? Proposal: alarms (leak, smoke) are always said everywhere; for everything else each device has one switch "Say what happens in the house here: yes/no".
 
 ## 6. First test
 
