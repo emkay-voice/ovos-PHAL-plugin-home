@@ -14,7 +14,8 @@ own ids – the manager adds the ``<brand>:`` prefix.
 
 Push, don't poll, where the hub can: call ``self.update(...)`` when a device
 changes, ``self.event(...)`` when something happens, ``self.home_changed()``
-when devices, rooms or scenes come or go.
+when devices, rooms or scenes come or go. (``_on_update``, ``_on_event`` and
+``_on_home_changed`` are the manager's: don't name methods of your own so.)
 """
 from __future__ import annotations
 

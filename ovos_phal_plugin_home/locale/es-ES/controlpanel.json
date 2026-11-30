@@ -59,7 +59,7 @@
  "home.net.lan": "En casa:",
  "home.net.internet": "Usa internet:",
  "home.brand.pair": "Buscar y emparejar",
- "home.brand.paired": "Pulsa ahora el botón del hub.",
+ "home.brand.paired": "En marcha. Si el hub tiene un botón, púlsalo ahora.",
  "home.brand.unpair": "Olvidar",
  "home.brand.unpair.sure": "¿Olvidar este hub y sus aparatos?",
  "home.err.nohub": "No se encontró ningún hub en la red."

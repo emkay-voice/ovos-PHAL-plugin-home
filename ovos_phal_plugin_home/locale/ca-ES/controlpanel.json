@@ -59,7 +59,7 @@
  "home.net.lan": "A casa:",
  "home.net.internet": "Fa servir internet:",
  "home.brand.pair": "Cerca i aparella",
- "home.brand.paired": "Prem ara el botó del hub.",
+ "home.brand.paired": "Ja ha començat. Si el hub té un botó, prem-lo ara.",
  "home.brand.unpair": "Oblida",
  "home.brand.unpair.sure": "Vols oblidar aquest hub i els seus aparells?",
  "home.err.nohub": "No s'ha trobat cap hub a la xarxa."

@@ -59,7 +59,7 @@
  "home.net.lan": "Dans la maison :",
  "home.net.internet": "Utilise internet :",
  "home.brand.pair": "Chercher et appairer",
- "home.brand.paired": "Appuie maintenant sur le bouton du hub.",
+ "home.brand.paired": "C'est parti. Si le hub a un bouton, appuie dessus maintenant.",
  "home.brand.unpair": "Oublier",
  "home.brand.unpair.sure": "Oublier ce hub et ses appareils ?",
  "home.err.nohub": "Aucun hub n'a été trouvé sur le réseau."
