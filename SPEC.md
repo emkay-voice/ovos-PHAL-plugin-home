@@ -1,6 +1,6 @@
 # The home contract – draft 0.1
 
-> **Status: draft for discussion.** Nothing here is built yet. Names, messages and fields will change until we agree on them.
+> **Status: draft.** The first implementation is this repo (0.1.0a1), with [ovos-home-plugin-demo](https://github.com/emkay-voice/ovos-home-plugin-demo) as the first brand. Names, messages and fields can still change until 0.1 is released.
 
 One home for OpenVoiceOS, whatever brands it is made of. A voice skill, the control panel, the GUI and HiveMind satellites all talk to **one** manager about rooms, devices, scenes and events. Each brand (IKEA DIRIGERA, Philips Hue, Shelly, Home Assistant, any other hub…) is a small plugin behind it.
 
@@ -17,6 +17,8 @@ So the contract has two layers:
 2. **The brand API** (part 3) – the Python interface a brand plugin implements. This is what makes a new brand a small job.
 
 Everything stays in the house: brands talk to devices and hubs on the LAN. A brand that needs the internet must say so (part 3.4).
+
+**This is not a new Home Assistant.** It's the simple way to control your home by voice: rooms, lights, heat, what's happening. No dashboards or history, and no automations in the manager – automations are something you make yourself, as a skill, in Emkay Blocks (on top of this contract). Whoever wants more uses Home Assistant – which is one of the brands here, so it fits right in. When in doubt, we leave it out.
 
 ---
 
@@ -58,7 +60,7 @@ Everything stays in the house: brands talk to devices and hubs on the LAN. A bra
 }
 ```
 
-- **`kind`** is what it is, for grouping and for "turn off all the lights": `light`, `outlet`, `switch`, `blind`, `air_purifier`, `fan`, `sensor`, `button`, `speaker`, `other`.
+- **`kind`** is what it is, for grouping and for "turn off all the lights": `light`, `outlet`, `switch`, `blind`, `climate`, `air_purifier`, `fan`, `sensor`, `button`, `other`.
 - **`capabilities`** is what it can do. The skill and the panel go by capabilities, not by kind – a new kind of device fits in as long as its capabilities are known.
 
 ### 1.4 Capabilities, state and units
@@ -75,6 +77,8 @@ Units are fixed in the contract. Brands convert; the skill converts for speech (
 | `color` | `color` | `{"h": 0–360, "s": 0–100}` – only this form, no colour names | yes |
 | `position` | `position` | 0 (closed) – 100 (open) % | yes |
 | `mode` | `mode` | one of the capability's `modes` list (e.g. air purifier `auto`, `low`, `high`) | yes |
+| `target_temperature` | `target_temperature` | °C (float); capability gives `min`/`max`/`step` | yes |
+| `heating` | `heating` | `heat`, `off` or `auto` – the capability lists which | yes |
 | `temperature` | `temperature` | °C (float) | no |
 | `humidity` | `humidity` | % | no |
 | `pm25` | `pm25` | µg/m³ | no |
@@ -158,6 +162,8 @@ Response: `{"ok": true, "results": [{"id": "dirigera:1a2b3c", "ok": true}, …]}
 
 `ovos.home.changed` – `{"devices": [{"id": …, "state": {…}, "available": …}]}`, only the fields that changed. For the panel, the GUI and anything else that shows the home live.
 
+`ovos.home.updated` – `{"brand"?}`: devices, rooms, scenes or names came, went or were renamed. Ask `ovos.home.get` again.
+
 ### 2.4 Events
 
 `ovos.home.event`:
@@ -169,6 +175,7 @@ Response: `{"ok": true, "results": [{"id": "dirigera:1a2b3c", "ok": true}, …]}
   "room": "home:bathroom",
   "severity": "alarm",
   "announce": true,
+  "quiet_sites": [],
   "data": {}
 }
 ```
@@ -184,7 +191,7 @@ Response: `{"ok": true, "results": [{"id": "dirigera:1a2b3c", "ok": true}, …]}
 | `device.unavailable` / `device.available` | notice | – |
 
 - **`announce`** is decided by the manager from the user's settings, so all OVOS devices agree on what is said. Defaults: `alarm` on, everything else off. The skill says it, in the user's language – the manager has no spoken text.
-- **Where it is said**: alarms on every OVOS device, always. Everything else only on devices where "Say what happens in the house here" is on (`ovos.home.site.update` with `announce: true|false`).
+- **Where it is said**: alarms on every OVOS device, always. Everything else only on devices where "Say what happens in the house here" is on (`ovos.home.site.update` with `announce: true|false`): the event lists those that are off in `quiet_sites`, and the skill on such a device stays quiet.
 - `button.pressed` is how an IKEA, Hue or Shelly button can start something in OVOS.
 
 ### 2.5 Administration (control panel)
@@ -195,8 +202,8 @@ Response: `{"ok": true, "results": [{"id": "dirigera:1a2b3c", "ok": true}, …]}
 | `ovos.home.brand.discover` | `{brand}` | hubs/devices found on the LAN |
 | `ovos.home.brand.pair` | `{brand, hub}` | start pairing; progress comes as `ovos.home.brand.pair.status` (`press_button`, `paired`, `failed`) |
 | `ovos.home.brand.unpair` | `{brand, hub}` | forget the hub and its key |
-| `ovos.home.room.update` | `{id, name?, aliases?, merge_with?, split?}` | rename, merge, split rooms |
-| `ovos.home.device.update` | `{id, name?, aliases?, room?}` | name, aliases, room |
+| `ovos.home.room.update` | `{id, name?, aliases?, merge_with?, split?}`, or `{name}` without id | rename, merge, split rooms; without id: a new room, for devices that have none |
+| `ovos.home.device.update` | `{id, name?, aliases?, room?}` or `{id, add_alias}` | name, aliases, room; `add_alias` remembers what the user called it after a "which one?" |
 | `ovos.home.site.update` | `{site_id, room?, announce?}` | which room an OVOS device or satellite stands in, and whether it says what happens in the house |
 | `ovos.home.announce.update` | `{rules}` | which events are announced, per type and room |
 
@@ -204,7 +211,7 @@ Response: `{"ok": true, "results": [{"id": "dirigera:1a2b3c", "ok": true}, …]}
 
 The bus reaches HiveMind satellites. The manager's README documents three groups so a house can allow them per client:
 
-- **read** – `ovos.home.get`, `.device.get`, `.room.get`, `changed`, `event`
+- **read** – `ovos.home.get`, `.find`, `.device.get`, `.room.get`, `changed`, `updated`, `event`
 - **control** – `ovos.home.set`, `ovos.home.scene.activate`
 - **admin** – everything in 2.5. Default: only the house itself (the control panel), never satellites.
 
@@ -221,33 +228,40 @@ The bus reaches HiveMind satellites. The manager's README documents three groups
 ### 3.2 The class
 
 ```python
-class HomeBrand:
-    name: str = "dirigera"            # the <brand> in ids
-    display_name: str = "IKEA DIRIGERA"
-    needs_internet: bool = False
+from ovos_phal_plugin_home import HomeBrand, BrandHome, Room, Device, Scene, Result
 
-    def __init__(self, config: dict, storage: BrandStorage,
-                 on_update: Callable[[list[DeviceUpdate]], None],
-                 on_event: Callable[[BrandEvent], None]): ...
+class HueBrand(HomeBrand):
+    name = "hue"                      # the <brand> in ids
+    display_name = "Philips Hue"
+    needs_internet = False
+    pairs = True                      # pairs with a hub (press the button)
+
+    def __init__(self, config, storage): ...   # settings, and BrandStorage for keys
 
     # life cycle
-    async def start(self) -> None: ...          # connect, subscribe to the hub's events
-    async def stop(self) -> None: ...
+    async def start(self): ...        # connect, subscribe to the hub's events
+    async def stop(self): ...
 
-    # pairing (optional for brands without pairing)
+    # pairing (only for brands that pair)
+    @property
+    def paired(self) -> bool: ...
     async def discover(self) -> list[FoundHub]: ...
-    async def pair(self, hub: FoundHub, progress: Callable[[str], None]) -> None: ...
-    async def unpair(self, hub_id: str) -> None: ...
+    async def pair(self, hub_id, progress): ...  # progress("press_button")
+    async def unpair(self, hub_id): ...
 
     # the home
-    async def get_home(self) -> BrandHome: ...  # rooms, devices, scenes as in part 1, ids without the "<brand>:" prefix
-    async def set(self, device_ids: list[str], set: dict, change: dict, transition_ms: int | None) -> list[Result]: ...
-    async def activate_scene(self, scene_id: str) -> Result: ...
+    async def get_home(self) -> BrandHome: ...   # rooms, devices, scenes as in part 1, own ids
+    async def set(self, changes, transition_ms=None) -> list[Result]: ...
+    async def activate_scene(self, scene_id) -> Result: ...
 ```
 
+- `set` gets `{device id: {"on": True, "brightness": 40}}` – **absolute values only, already checked** against each device's capabilities and kept inside its range. The manager has worked out relative changes ("turn it down"), and that asking for brightness or colour means "on".
 - The manager runs one asyncio loop. A brand whose library is synchronous (`dirigera`) runs it in an executor.
-- **Push, don't poll** where the hub can: `on_update` for state changes, `on_event` for events in the types of 2.4. The manager adds `severity`, `room` and `announce`.
-- The manager adds the `<brand>:` prefix, merges rooms, applies the user's names and aliases.
+- **Push, don't poll** where the hub can. The brand tells the manager with three calls:
+  - `self.update(device_id, state={…}, available=…)` – a device changed (only what changed),
+  - `self.event(type, device_id, data)` – something happened, a type from 2.4,
+  - `self.home_changed()` – devices, rooms or scenes came or went.
+- The manager adds the `<brand>:` prefix, merges rooms, applies the user's names and aliases, and adds `severity`, `room`, `announce` and `quiet_sites` to events.
 
 ### 3.3 Config and secrets
 
@@ -260,12 +274,22 @@ A brand talks to the LAN only. If it needs the internet (a cloud API), `needs_in
 
 ---
 
-## 4. Not in 0.1
+## 4. Scope
 
-- Scenes and groups made by the manager across brands.
-- Media players, TVs, climate/thermostats, locks, cameras, vacuums – each its own capability set in a later version.
-- Energy overviews over time (only the current `power`/`energy` now).
-- Several houses.
+**In 0.1:** lights, outlets and switches, blinds, heat (thermostats and radiator valves: `temperature`, `target_temperature`, `heating`), air purifiers and fans, sensors, buttons, the brands' own scenes.
+
+**Next (0.2):**
+
+- **Robot vacuums** (`kind: vacuum`): start, pause, back to the dock, and a room where the vacuum knows rooms – "vacuum the kitchen". Events for done and stuck.
+- **Cameras and doorbells** (`kind: camera`): "show me the front door" shows a still image or a local stream on an OVOS device with a screen; "someone rang the doorbell" as an event. Only from the LAN – a camera that only works through a cloud is not a brand here.
+
+**Never – on purpose:**
+
+- **Locks, alarm systems and garage doors.** Opening the house by voice is a security decision: anyone who can shout through a window or reach a satellite could say it. Not controllable here; whoever wants it sets it up in Home Assistant with its own safeguards.
+- **Media players and TVs** – that's OCP/ovos-media's job.
+- **Automations, history and energy over time** – that's Home Assistant's job.
+
+**Later, maybe:** scenes made by the manager across brands.
 
 ## 5. Decisions
 
@@ -275,7 +299,7 @@ Decided:
 2. **Finding names happens in the manager** (`ovos.home.find`), with the room of the device that heard it first, and a question back instead of a guess.
 3. **Colour is HS only in the contract**; colour names are the skill's, per language.
 4. **Where events are said: alarms (leak, smoke) are always said on every OVOS device; everything else can be turned off per device** with one switch, "Say what happens in the house here: yes/no" (stored against the device's `site_id`).
-5. **Home Assistant as a brand mirrors exactly the entities HA exposes to voice assistants** (Settings → Voice assistants → Expose), with HA's areas as rooms. One list, kept in HA, no second list in the panel.
+5. **Home Assistant as a brand mirrors exactly the entities HA exposes to voice assistants** (Settings → Voice assistants → Expose), with HA's areas as rooms. One list, kept in HA, no second list in the panel. Locks, alarm panels and garage doors are skipped even when exposed (part 4).
 6. **The entry point group is `opm.home`**, shaped like OPM's own so it can become an OPM plugin type later.
 
 ## 6. First test
