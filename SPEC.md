@@ -33,7 +33,8 @@ Everything stays in the house: brands talk to devices and hubs on the LAN. A bra
 {"id": "home:living-room", "name": "Stue", "aliases": ["dagligstuen"], "sources": ["dirigera:room-1", "hue:room-9"]}
 ```
 
-- Brands report their own rooms. The manager **merges rooms with the same name** across brands into one home room (IKEA's "Stue" and Hue's "Stue" are the same room). The user can split or merge in the panel.
+- Brands report their own rooms. The manager **merges rooms with the same name automatically** across brands into one home room (IKEA's "Stue" and Hue's "Stue" are the same room). Simple first: no questions asked. The panel can split them again for the rare case where that's wrong.
+- **An OVOS device has a room too.** Each OVOS device or satellite is placed in a room in the panel (stored against its session `site_id`), so "turn off the light" said to the Emkay in the kitchen means the kitchen.
 - Devices from brands without rooms (Shelly) get their room from the user, in the panel.
 - `name` is what the user calls it, in their language. The manager never translates names.
 
@@ -64,12 +65,14 @@ Everything stays in the house: brands talk to devices and hubs on the LAN. A bra
 
 Units are fixed in the contract. Brands convert; the skill converts for speech (e.g. °F) if the user wants.
 
+**Colour is one form only: hue/saturation.** Colour names are language, so they live in the skill: "red", "rød", "rot" become `{"h": 0, "s": 100}` there, and "warm" / "cold white" become `color_temp`. Brands only ever see numbers.
+
 | Capability | State field | Unit / values | Settable |
 |---|---|---|---|
 | `on_off` | `on` | bool | yes |
 | `brightness` | `brightness` | 0–100 % (int) | yes |
 | `color_temp` | `color_temp` | Kelvin; capability gives `min`/`max` | yes |
-| `color` | `color` | `{"h": 0–360, "s": 0–100}` | yes |
+| `color` | `color` | `{"h": 0–360, "s": 0–100}` – only this form, no colour names | yes |
 | `position` | `position` | 0 (closed) – 100 (open) % | yes |
 | `mode` | `mode` | one of the capability's `modes` list (e.g. air purifier `auto`, `low`, `high`) | yes |
 | `temperature` | `temperature` | °C (float) | no |
@@ -110,10 +113,27 @@ Every response to `ovos.home.get` carries `"contract": "0.1"`, so skills can tel
 | Message | Data | Response |
 |---|---|---|
 | `ovos.home.get` | – | `{rooms, devices, scenes, brands, contract}` |
+| `ovos.home.find` | `{text, kind?, site_id?}` | `{match, candidates}` – see below |
 | `ovos.home.device.get` | `{id}` | `{device}` |
 | `ovos.home.room.get` | `{id}` | `{room, devices}` |
 
-The skill resolves names itself from `ovos.home.get` (it knows the language; the manager doesn't). The manager keeps names and aliases.
+#### Finding what the user means: `ovos.home.find`
+
+The matching lives in the manager, so a skill, the GUI and every satellite find "the lamp over the table" the same way.
+
+```json
+// ovos.home.find
+{"text": "lampen over bordet", "kind": "light", "site_id": "kitchen-emkay"}
+// response
+{"ok": true, "match": "dirigera:1a2b3c", "candidates": []}
+// or, when it's not clear
+{"ok": true, "match": null, "candidates": [{"id": "dirigera:1a2b3c", "name": "Loftlampe", "room": "home:kitchen"}, {"id": "hue:44", "name": "Standerlampe", "room": "home:kitchen"}]}
+```
+
+- Fuzzy matching on device names, aliases, room names and scene names, so "lampen" finds "Lampe".
+- **The room of the OVOS device that heard it counts first**: no room said means this room.
+- **Never guess when it's close**: with two good candidates the manager returns both, and the skill asks "the ceiling lamp or the floor lamp?". The answer can be saved as an alias, so it isn't asked again.
+- The skill handles the language around the name ("turn on", "in the", "please"); the manager only matches names.
 
 ### 2.2 Commands
 
@@ -164,6 +184,7 @@ Response: `{"ok": true, "results": [{"id": "dirigera:1a2b3c", "ok": true}, …]}
 | `device.unavailable` / `device.available` | notice | – |
 
 - **`announce`** is decided by the manager from the user's settings, so all OVOS devices agree on what is said. Defaults: `alarm` on, everything else off. The skill says it, in the user's language – the manager has no spoken text.
+- **Where it is said** *(to be decided, see part 5)*: every OVOS device in the house, or can a single device be told "not here"?
 - `button.pressed` is how an IKEA, Hue or Shelly button can start something in OVOS.
 
 ### 2.5 Administration (control panel)
@@ -176,6 +197,7 @@ Response: `{"ok": true, "results": [{"id": "dirigera:1a2b3c", "ok": true}, …]}
 | `ovos.home.brand.unpair` | `{brand, hub}` | forget the hub and its key |
 | `ovos.home.room.update` | `{id, name?, aliases?, merge_with?, split?}` | rename, merge, split rooms |
 | `ovos.home.device.update` | `{id, name?, aliases?, room?}` | name, aliases, room |
+| `ovos.home.site.update` | `{site_id, room}` | which room an OVOS device or satellite stands in |
 | `ovos.home.announce.update` | `{rules}` | which events are announced, per type and room |
 
 ### 2.6 HiveMind and who may do what
@@ -193,7 +215,7 @@ The bus reaches HiveMind satellites. The manager's README documents three groups
 ### 3.1 Packaging
 
 - One repo and one pip package per brand: `ovos-home-plugin-<brand>`, Apache-2.0.
-- Found by the manager through the entry point group **`opm.home`**: `ovos-home-plugin-hue = ovos_home_plugin_hue:HueBrand`.
+- Found by the manager through the entry point group **`opm.home`**: `ovos-home-plugin-hue = ovos_home_plugin_hue:HueBrand`. The name follows ovos-plugin-manager's own groups (`opm.tts`, `opm.phal`…), so if this goes to OpenVoiceOS, OPM can add a `home` plugin type with the same group and no brand plugin has to change.
 - A brand is built on an existing library for its protocol (`dirigera`, `aiohue`, `aioshelly`…) rather than its own client.
 
 ### 3.2 The class
@@ -245,14 +267,19 @@ A brand talks to the LAN only. If it needs the internet (a cloud API), `needs_in
 - Energy overviews over time (only the current `power`/`energy` now).
 - Several houses.
 
-## 5. Open questions
+## 5. Decisions and open questions
 
-1. **Room merging by name** – merge automatically, or suggest it in the panel and let the user say yes?
-2. **Name resolution** – in the skill only, or also an `ovos.home.find` in the manager so the GUI, HiveMind and others share the same matching?
-3. **Colour** – HS only, or also colour names (`"color": "red"`) in the contract, translated by the skill?
-4. **`announce`** – the manager decides as above, or should a device (an Emkay in the bedroom at night) be able to say "not here"?
-5. **Home Assistant as a brand** – mirror only some HA areas/entities (chosen in the panel), or everything?
-6. **Entry point group name** – `opm.home`, or an official OPM plugin type if this goes to OpenVoiceOS?
+Decided:
+
+1. **Rooms with the same name are merged automatically.** Simple first; the panel can split them. Whoever wants more control has Home Assistant.
+2. **Finding names happens in the manager** (`ovos.home.find`), with the room of the device that heard it first, and a question back instead of a guess.
+3. **Colour is HS only in the contract**; colour names are the skill's, per language.
+5. **Home Assistant as a brand mirrors exactly the entities HA exposes to voice assistants** (Settings → Voice assistants → Expose), with HA's areas as rooms. One list, kept in HA, no second list in the panel.
+6. **The entry point group is `opm.home`**, shaped like OPM's own so it can become an OPM plugin type later.
+
+Still open:
+
+4. **Where events are said.** When the water sensor goes off at 3 at night, every OVOS device in the house says so – including the Emkay in the children's room. Should a single device be able to say "not here" (or "not at night")? Proposal: alarms (leak, smoke) are always said everywhere; for everything else each device has one switch "Say what happens in the house here: yes/no".
 
 ## 6. First test
 
