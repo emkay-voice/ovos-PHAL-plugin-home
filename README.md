@@ -1,4 +1,4 @@
-# ovos-PHAL-plugin-home
+# <img src='icon.png' card_color='#000000' width='50' height='50' style='vertical-align:bottom'/> ovos-PHAL-plugin-home
 
 One home for OpenVoiceOS – lights, heat, blinds, sensors, scenes and events from IKEA DIRIGERA, Philips Hue, Shelly, Home Assistant and any other hub, behind one contract on the OVOS bus. Everything stays in the house.
 
