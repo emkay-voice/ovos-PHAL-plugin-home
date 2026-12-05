@@ -4,7 +4,7 @@ One home for OpenVoiceOS – lights, heat, blinds, sensors, scenes and events fr
 
 Made for [Emkay](https://emkay.ai), but it's a plain OVOS PHAL plugin that any OpenVoiceOS can use.
 
-> **Status: alpha.** The manager works with the [demo house](https://github.com/emkay-voice/ovos-home-plugin-demo); real brands come next. The contract is **[SPEC.md](SPEC.md)** – ideas are welcome in [the issues](https://github.com/emkay-voice/emkay-home/issues/34).
+> The manager works with the [demo house](https://github.com/emkay-voice/ovos-home-plugin-demo), [IKEA DIRIGERA](https://github.com/emkay-voice/ovos-home-plugin-dirigera), [Philips Hue](https://github.com/emkay-voice/ovos-home-plugin-hue), [Shelly](https://github.com/emkay-voice/ovos-home-plugin-shelly) and [Home Assistant](https://github.com/emkay-voice/ovos-home-plugin-homeassistant). The brands are tested against data from real hubs; reports from your own are very welcome. The contract is **[SPEC.md](SPEC.md)** – ideas are welcome in [the issues](https://github.com/emkay-voice/emkay-home/issues/34).
 
 ## How it fits together
 
