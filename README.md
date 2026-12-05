@@ -40,7 +40,7 @@ With [ovos-control-panel](https://github.com/OpenVoiceOS/ovos-control-panel) the
 - which events are said out loud (water and smoke always are)
 - the brands, and pairing with a hub ("press the button on the hub now")
 
-The page speaks every Emkay language: Catalan, Danish, Dutch, English, French, Galician, German, Italian, Portuguese (Portugal and Brazil), Spanish and Basque.
+The page speaks every Emkay language: Catalan, Danish, Dutch, English, French, Galician, German, Italian, Portuguese (Portugal and Brazil), Spanish, Basque, Swedish and Norwegian Bokmål.
 
 ## Install
 
