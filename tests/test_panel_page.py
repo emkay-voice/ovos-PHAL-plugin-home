@@ -14,8 +14,8 @@ from test_plugin import ask, manager
 ROOT = Path(h.__file__).parent
 TEXT = (ROOT / "controlpanel.json").read_text(encoding="utf-8")
 PAGE = json.loads(TEXT)
-LANGS = {"ca-ES", "da-DK", "de-DE", "en-US", "es-ES", "eu-ES", "fr-FR", "gl-ES", "it-IT", "nl-NL",
-         "pt-BR", "pt-PT"}
+LANGS = {"ca-ES", "da-DK", "de-DE", "en-US", "es-ES", "eu-ES", "fr-FR", "gl-ES", "it-IT", "nb-NO",
+         "nl-NL", "pt-BR", "pt-PT", "sv-SE"}
 
 
 def test_the_page_names_files_that_exist_and_its_own_messages():
