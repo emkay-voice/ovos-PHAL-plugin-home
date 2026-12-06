@@ -54,7 +54,7 @@
  "home.brandstatus.ok": "Ansluten",
  "home.brandstatus.starting": "Startar",
  "home.brandstatus.error": "Kan inte nås",
- "home.brandstatus.not_paired": "Inte parkopplad än",
+ "home.brandstatus.not_paired": "Inte ansluten än",
  "home.brand.meta": "{net@home.net} {hosts}",
  "home.net.lan": "I huset:",
  "home.net.internet": "Använder internet:",

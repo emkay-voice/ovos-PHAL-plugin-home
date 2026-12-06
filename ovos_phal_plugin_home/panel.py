@@ -118,13 +118,17 @@ class Panel:
         }
 
     def brands(self) -> dict:
+        # what the house is connected to first, then the rest to choose from
+        rank = {"ok": 0, "error": 1, "starting": 2}
         items = []
-        for b in self.plugin._brands_list():
+        for b in sorted(self.plugin._brands_list(),
+                        key=lambda b: (rank.get(b["status"], 3), b["display_name"].casefold())):
             items.append({
                 "id": b["name"], "name": b["display_name"], "status": b["status"],
                 "can_pair": b["pairs"] and not b["paired"],
                 "can_unpair": b["paired"] and (b["pairs"] or bool(b["settings"])),
-                "net": "internet" if b["needs_internet"] else "lan",
+                # "In the house: <hosts>" only when there are hosts to say
+                "net": "internet" if b["needs_internet"] else "lan" if b["hosts"] else "",
                 "hosts": ", ".join(b["hosts"]),
             })
         return {"items": items}

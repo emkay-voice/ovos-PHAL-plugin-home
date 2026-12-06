@@ -54,7 +54,7 @@
  "home.brandstatus.ok": "Forbundet",
  "home.brandstatus.starting": "Starter",
  "home.brandstatus.error": "Kan ikke nås",
- "home.brandstatus.not_paired": "Ikke parret endnu",
+ "home.brandstatus.not_paired": "Ikke forbundet endnu",
  "home.brand.meta": "{net@home.net} {hosts}",
  "home.net.lan": "I huset:",
  "home.net.internet": "Bruger internettet:",

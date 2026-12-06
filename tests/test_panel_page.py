@@ -148,8 +148,11 @@ def test_connecting_a_brand_on_the_page(bus, tmp_path):
     assert ask(bus, "ovos.home.panel.status")["problems"] == []
     # only brands with settings are offered, with what they need
     assert ask(bus, "ovos.home.panel.options.brands")["items"] == [{"value": "hub", "label": "Some Hub (address, key)"}]
-    row = next(b for b in ask(bus, "ovos.home.panel.brands")["items"] if b["id"] == "hub")
-    assert not row["can_pair"] and not row["can_unpair"]
+    rows = ask(bus, "ovos.home.panel.brands")["items"]
+    # connected first; nothing to say about where a brand that isn't set up talks to
+    assert [b["id"] for b in rows] == ["lamps", "hub"]
+    row = rows[1]
+    assert not row["can_pair"] and not row["can_unpair"] and row["net"] == ""
     assert ask(bus, "ovos.home.panel.brand.connect", {"brand": "hub"})["error"] == "home.err.nosettings"
     r = ask(bus, "ovos.home.panel.brand.connect", {"brand": "hub", "address": "10.0.0.5", "key": "wrong"})
     assert r["error"] == "home.err.notconnected" and p.status["hub"] == "error"

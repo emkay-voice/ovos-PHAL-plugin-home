@@ -54,7 +54,7 @@
  "home.brandstatus.ok": "Connected",
  "home.brandstatus.starting": "Starting",
  "home.brandstatus.error": "Can't reach it",
- "home.brandstatus.not_paired": "Not paired yet",
+ "home.brandstatus.not_paired": "Not connected yet",
  "home.brand.meta": "{net@home.net} {hosts}",
  "home.net.lan": "In the house:",
  "home.net.internet": "Uses the internet:",
