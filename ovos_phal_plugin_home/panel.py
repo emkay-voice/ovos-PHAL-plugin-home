@@ -112,7 +112,8 @@ class Panel:
             "brands": len(brands),
             "devices": len(self.home.devices),
             "rooms": len(self.home.rooms),
-            "problems": [b["display_name"] for b in brands if b["status"] in ("error", "not_paired")],
+            # a brand not set up is one for equipment the house doesn't have, not a problem
+            "problems": [b["display_name"] for b in brands if b["status"] == "error"],
             "empty": not brands,
         }
 

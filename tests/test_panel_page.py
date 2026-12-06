@@ -144,6 +144,8 @@ def test_connecting_a_brand_on_the_page(bus, tmp_path):
     from test_plugin import wait_for
     assert wait_for(lambda: p.status.get("hub") == "not_paired" and p.status.get("lamps") == "ok")
     brand = p.brands["hub"]
+    # a brand for equipment the house doesn't have is not a problem
+    assert ask(bus, "ovos.home.panel.status")["problems"] == []
     # only brands with settings are offered, with what they need
     assert ask(bus, "ovos.home.panel.options.brands")["items"] == [{"value": "hub", "label": "Some Hub (address, key)"}]
     row = next(b for b in ask(bus, "ovos.home.panel.brands")["items"] if b["id"] == "hub")
@@ -151,6 +153,7 @@ def test_connecting_a_brand_on_the_page(bus, tmp_path):
     assert ask(bus, "ovos.home.panel.brand.connect", {"brand": "hub"})["error"] == "home.err.nosettings"
     r = ask(bus, "ovos.home.panel.brand.connect", {"brand": "hub", "address": "10.0.0.5", "key": "wrong"})
     assert r["error"] == "home.err.notconnected" and p.status["hub"] == "error"
+    assert ask(bus, "ovos.home.panel.status")["problems"] == ["Some Hub"]
     # an empty key keeps the one there; the user field isn't the brand's and is left alone
     r = ask(bus, "ovos.home.panel.brand.connect", {"brand": "hub", "address": "", "user": "x", "key": "right"})
     assert r["ok"] and p.status["hub"] == "ok" and brand.starts[-1] == ("10.0.0.5", "right")
