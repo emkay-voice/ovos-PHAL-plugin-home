@@ -62,5 +62,19 @@
  "home.brand.paired": "Gestart. Heeft de hub een knop, druk er dan nu op.",
  "home.brand.unpair": "Vergeten",
  "home.brand.unpair.sure": "Deze hub en zijn apparaten vergeten?",
- "home.err.nohub": "Er is geen hub op het netwerk gevonden."
+ "home.err.nohub": "Er is geen hub op het netwerk gevonden.",
+ "home.connect.heading": "Een merk verbinden",
+ "home.connect.brand": "Merk",
+ "home.connect.brand.hint": "Voor merken die een adres of een sleutel nodig hebben. Wat elk merk nodig heeft, staat tussen haakjes.",
+ "home.connect.address": "Adres",
+ "home.connect.address.hint": "Het adres van de hub, of de link die het merk je geeft – bijv. 192.168.1.70",
+ "home.connect.user": "Gebruikersnaam",
+ "home.connect.key": "Sleutel of wachtwoord",
+ "home.connect.key.hint": "Wordt alleen in huis bewaard en nooit meer getoond. Laat leeg om de huidige te houden.",
+ "home.connect.button": "Verbinden",
+ "home.connect.need.address": "adres",
+ "home.connect.need.user": "gebruikersnaam",
+ "home.connect.need.key": "sleutel",
+ "home.err.notconnected": "Opgeslagen, maar de verbinding lukte niet. Controleer adres en sleutel – de status staat onder Merken.",
+ "home.err.nosettings": "Vul in wat het merk nodig heeft."
 }

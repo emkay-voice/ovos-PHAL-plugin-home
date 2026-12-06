@@ -62,5 +62,19 @@
  "home.brand.paired": "Så er den i gang. Har hubben en knap, så tryk på den nu.",
  "home.brand.unpair": "Glem",
  "home.brand.unpair.sure": "Glem denne hub og dens enheder?",
- "home.err.nohub": "Der blev ikke fundet nogen hub på netværket."
+ "home.err.nohub": "Der blev ikke fundet nogen hub på netværket.",
+ "home.connect.heading": "Forbind et mærke",
+ "home.connect.brand": "Mærke",
+ "home.connect.brand.hint": "Til de mærker, der skal have en adresse eller en nøgle. Hvad hvert mærke skal bruge, står i parentes.",
+ "home.connect.address": "Adresse",
+ "home.connect.address.hint": "Hubbens adresse eller det link, mærket giver dig – fx 192.168.1.70",
+ "home.connect.user": "Brugernavn",
+ "home.connect.key": "Nøgle eller adgangskode",
+ "home.connect.key.hint": "Gemmes kun i huset og vises aldrig igen. Lad feltet stå tomt for at beholde den, du har.",
+ "home.connect.button": "Forbind",
+ "home.connect.need.address": "adresse",
+ "home.connect.need.user": "brugernavn",
+ "home.connect.need.key": "nøgle",
+ "home.err.notconnected": "Gemt, men forbindelsen lykkedes ikke. Tjek adresse og nøgle – status står under Mærker.",
+ "home.err.nosettings": "Udfyld det, mærket skal bruge."
 }

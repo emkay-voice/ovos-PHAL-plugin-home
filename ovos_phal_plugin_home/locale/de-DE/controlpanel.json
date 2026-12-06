@@ -62,5 +62,19 @@
  "home.brand.paired": "Gestartet. Hat der Hub eine Taste, drück sie jetzt.",
  "home.brand.unpair": "Vergessen",
  "home.brand.unpair.sure": "Diesen Hub und seine Geräte vergessen?",
- "home.err.nohub": "Im Netzwerk wurde kein Hub gefunden."
+ "home.err.nohub": "Im Netzwerk wurde kein Hub gefunden.",
+ "home.connect.heading": "Eine Marke verbinden",
+ "home.connect.brand": "Marke",
+ "home.connect.brand.hint": "Für Marken, die eine Adresse oder einen Schlüssel brauchen. Was jede braucht, steht in Klammern.",
+ "home.connect.address": "Adresse",
+ "home.connect.address.hint": "Die Adresse des Hubs oder der Link, den die Marke dir gibt – z. B. 192.168.1.70",
+ "home.connect.user": "Benutzername",
+ "home.connect.key": "Schlüssel oder Passwort",
+ "home.connect.key.hint": "Wird nur im Haus gespeichert und nie wieder angezeigt. Leer lassen, um den vorhandenen zu behalten.",
+ "home.connect.button": "Verbinden",
+ "home.connect.need.address": "Adresse",
+ "home.connect.need.user": "Benutzername",
+ "home.connect.need.key": "Schlüssel",
+ "home.err.notconnected": "Gespeichert, aber die Verbindung hat nicht geklappt. Prüfe Adresse und Schlüssel – der Status steht unter Marken.",
+ "home.err.nosettings": "Fülle aus, was die Marke braucht."
 }

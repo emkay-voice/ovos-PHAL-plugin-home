@@ -53,6 +53,9 @@ READ_ONLY = {"temperature", "humidity", "pm25", "co2", "voc", "illuminance", "co
 
 CAPABILITIES = set(SETTABLE.values()) | READ_ONLY
 
+#: the fields of the panel's form "Connect a brand" (SPEC.md 3.3)
+SETTING_FIELDS = ("address", "user", "key")
+
 
 @dataclass
 class Room:
@@ -168,6 +171,11 @@ class HomeBrand:
     needs_internet: bool = False
     #: True if the brand pairs with a hub (press a button, enter a code)
     pairs: bool = False
+    #: what the user fills in on the panel's form "Connect a brand": its field
+    #: (address, user, key – see SETTING_FIELDS) -> the brand's setting, e.g.
+    #: {"address": "url", "key": "token"}. Kept in BrandStorage, never in
+    #: mycroft.conf; read it with self.setting("url").
+    settings: dict[str, str] = {}
 
     def __init__(self, config: Optional[dict] = None, storage: Optional[BrandStorage] = None):
         self.config = config or {}
@@ -175,6 +183,13 @@ class HomeBrand:
         self._on_update: Callable[[str, list[dict]], None] = lambda brand, updates: None
         self._on_event: Callable[[str, dict], None] = lambda brand, event: None
         self._on_home_changed: Callable[[str], None] = lambda brand: None
+
+    def setting(self, name: str, default: Any = "") -> Any:
+        """A setting: from mycroft.conf if it is there, else what was filled in on the panel's page."""
+        value = self.config.get(name)
+        if value in (None, "") and self.storage is not None:
+            value = self.storage.get(name)
+        return default if value in (None, "") else value
 
     # ---- what the brand tells the manager -------------------------------
 

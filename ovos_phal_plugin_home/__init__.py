@@ -77,6 +77,8 @@ class HomePlugin(PHALPlugin):
 
         self.brands: dict[str, HomeBrand] = brands if brands is not None else self._make_brands()
         for brand in self.brands.values():
+            if brand.storage is None:       # a brand handed in without one (tests, embedding)
+                brand.storage = BrandStorage(self.folder, brand.name)
             self._attach(brand)
 
         handlers = {
@@ -103,6 +105,7 @@ class HomePlugin(PHALPlugin):
             "ovos.home.panel.options.devices": lambda m: self._read(self.panel.options, "devices"),
             "ovos.home.panel.options.rooms": lambda m: self._read(self.panel.options, "rooms"),
             "ovos.home.panel.options.sites": lambda m: self._read(self.panel.options, "sites"),
+            "ovos.home.panel.options.brands": lambda m: self.panel.options("brands"),
             "ovos.home.panel.announce.get": lambda m: self._read(self.panel.announce),
             "ovos.home.panel.blank": lambda m: {},
             "ovos.home.panel.announce.set": self.handle_panel_announce,
@@ -114,6 +117,7 @@ class HomePlugin(PHALPlugin):
             "ovos.home.panel.site.set": self.handle_panel_site,
             "ovos.home.panel.pair": self.handle_panel_pair,
             "ovos.home.panel.unpair": self.handle_panel_unpair,
+            "ovos.home.panel.brand.connect": self.handle_panel_connect,
         }
         for msg_type, handler in handlers.items():
             self.bus.on(msg_type, self._safe(msg_type, handler))
@@ -221,7 +225,8 @@ class HomePlugin(PHALPlugin):
     def _brands_list(self) -> list[dict]:
         return [{"name": b.name, "display_name": b.display_name or b.name,
                  "status": self.status.get(b.name, "starting"), "paired": b.paired,
-                 "pairs": b.pairs, "needs_internet": b.needs_internet, "hosts": b.hosts}
+                 "pairs": b.pairs, "settings": list(b.settings), "needs_internet": b.needs_internet,
+                 "hosts": b.hosts}
                 for b in self.brands.values()]
 
     def handle_get(self, message):
@@ -317,7 +322,15 @@ class HomePlugin(PHALPlugin):
 
     def handle_unpair(self, message):
         brand = self._brand(message)
-        self._run(brand.unpair(message.data.get("hub", "")))
+        if brand.pairs:
+            self._run(brand.unpair(message.data.get("hub", "")))
+        elif brand.settings:
+            # set up on the panel's page: forget what was filled in there
+            self._run(brand.stop())
+            for setting in brand.settings.values():
+                brand.storage.delete(setting)
+        else:
+            raise HomeError("not_supported", f"{brand.name} has nothing to forget")
         with self.lock:
             self.home.remove_brand(brand.name)
         self.status[brand.name] = "not_paired"
@@ -406,6 +419,36 @@ class HomePlugin(PHALPlugin):
         if hub is None:
             raise HomeError("home.err.nohub", "no hub found on the network")
         return self.handle_pair(Message("ovos.home.brand.pair", {"brand": brand.name, "hub": hub.id}))
+
+    def handle_panel_connect(self, message):
+        """The form "Connect a brand": keep what was filled in, and start the brand again with it.
+
+        An empty field keeps what is there (a key is never shown again).
+        """
+        d = message.data
+        brand = self.brands.get(d.get("brand", ""))
+        if brand is None or not brand.settings:
+            raise HomeError("unknown_brand", str(d.get("brand")))
+        got = {setting: str(d.get(f) or "").strip() for f, setting in brand.settings.items()}
+        got = {k: v for k, v in got.items() if v}
+        if not got and not brand.paired:
+            raise HomeError("home.err.nosettings", "nothing filled in")
+        for setting, value in got.items():
+            brand.storage.set(setting, value)
+        # a brand may wait a while for its hub: longer than an ordinary question
+        self._submit(self._restart_brand(brand.name)).result(self.timeout * 3)
+        if self.status.get(brand.name) != "ok":
+            raise HomeError("home.err.notconnected", f"{brand.name}: {self.status.get(brand.name)}")
+        return {"ok": True}
+
+    async def _restart_brand(self, name: str) -> None:
+        brand = self.brands[name]
+        try:
+            await brand.stop()
+        except Exception as e:  # noqa: BLE001 - it starts again regardless
+            LOG.info(f"{PLUGIN}: {name} didn't stop cleanly: {e}")
+        self.status[name] = "starting"
+        await self._start_brand(name)
 
     def handle_panel_unpair(self, message):
         return self.handle_unpair(Message("ovos.home.brand.unpair", {"brand": message.data.get("id", "")}))

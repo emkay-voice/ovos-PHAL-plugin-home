@@ -62,5 +62,19 @@
  "home.brand.paired": "Nu är den igång. Har hubben en knapp, tryck på den nu.",
  "home.brand.unpair": "Glöm",
  "home.brand.unpair.sure": "Glömma den här hubben och dess enheter?",
- "home.err.nohub": "Ingen hubb hittades på nätverket."
+ "home.err.nohub": "Ingen hubb hittades på nätverket.",
+ "home.connect.heading": "Anslut ett märke",
+ "home.connect.brand": "Märke",
+ "home.connect.brand.hint": "För märken som behöver en adress eller en nyckel. Vad varje märke behöver står inom parentes.",
+ "home.connect.address": "Adress",
+ "home.connect.address.hint": "Hubbens adress eller länken som märket ger dig – t.ex. 192.168.1.70",
+ "home.connect.user": "Användarnamn",
+ "home.connect.key": "Nyckel eller lösenord",
+ "home.connect.key.hint": "Sparas bara i huset och visas aldrig igen. Lämna tomt för att behålla den du har.",
+ "home.connect.button": "Anslut",
+ "home.connect.need.address": "adress",
+ "home.connect.need.user": "användarnamn",
+ "home.connect.need.key": "nyckel",
+ "home.err.notconnected": "Sparat, men anslutningen lyckades inte. Kontrollera adress och nyckel – status står under Märken.",
+ "home.err.nosettings": "Fyll i det som märket behöver."
 }

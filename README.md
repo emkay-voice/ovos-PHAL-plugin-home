@@ -39,6 +39,7 @@ With [ovos-control-panel](https://github.com/OpenVoiceOS/ovos-control-panel) the
 - where each OVOS device stands, and whether it says what happens in the house
 - which events are said out loud (water and smoke always are)
 - the brands, and pairing with a hub ("press the button on the hub now")
+- **Connect a brand**: for a hub that needs an address, a user or a key (openHAB with a token, Homey Pro, Hubitat, a Zigbee2MQTT broker, LK IHC…) – choose the brand, fill in what it says it needs, and it connects. No JSON to edit.
 
 The page speaks every Emkay language: Catalan, Danish, Dutch, English, French, Galician, German, Italian, Portuguese (Portugal and Brazil), Spanish, Basque, Swedish and Norwegian Bokmål.
 
@@ -60,7 +61,7 @@ and in mycroft.conf:
 }
 ```
 
-Your own names, rooms and the keys brands get when paired are kept in `~/.local/share/ovos-PHAL-plugin-home/`, readable only by the user OVOS runs as – never in mycroft.conf.
+Your own names, rooms, the keys brands get when paired and what is filled in on **Connect a brand** are kept in `~/.local/share/ovos-PHAL-plugin-home/`, readable only by the user OVOS runs as – never in mycroft.conf.
 
 ## Writing a brand
 
@@ -85,6 +86,17 @@ class MyBrand(HomeBrand):
 ```toml
 [project.entry-points."opm.home"]
 mine = "ovos_home_plugin_mine:MyBrand"
+```
+
+A brand that needs the user to tell it where its hub is, or a key, says which fields of the page's form **Connect a brand** it uses – an address, a user and a key – and reads them back with `self.setting()`, which also finds them in its settings in mycroft.conf:
+
+```python
+class MyBrand(HomeBrand):
+    settings = {"address": "host", "key": "api_key"}
+
+    @property
+    def paired(self):
+        return bool(self.setting("host") and self.setting("api_key"))
 ```
 
 The demo house is a complete example. Part 3 of the spec has the rest.

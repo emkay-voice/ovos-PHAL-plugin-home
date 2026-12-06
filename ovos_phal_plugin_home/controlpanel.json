@@ -125,6 +125,22 @@
     {"label": "home.brand.unpair", "send": "ovos.home.panel.unpair", "when": "can_unpair",
      "confirm": "home.brand.unpair.sure"}
    ]
+  },
+  {
+   "type": "form",
+   "heading": "home.connect.heading",
+   "query": "ovos.home.panel.blank",
+   "fields": [
+    {"name": "brand", "label": "home.connect.brand", "type": "select", "required": true,
+     "hint": "home.connect.brand.hint",
+     "options_from": {"query": "ovos.home.panel.options.brands", "items": "items", "value": "value", "label": "label"}},
+    {"name": "address", "label": "home.connect.address", "type": "text", "max_length": 300,
+     "hint": "home.connect.address.hint"},
+    {"name": "user", "label": "home.connect.user", "type": "text", "max_length": 120},
+    {"name": "key", "label": "home.connect.key", "type": "password", "max_length": 300,
+     "hint": "home.connect.key.hint"}
+   ],
+   "save": {"send": "ovos.home.panel.brand.connect", "label": "home.connect.button"}
   }
  ]
 }

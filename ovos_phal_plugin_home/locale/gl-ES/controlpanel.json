@@ -62,5 +62,19 @@
  "home.brand.paired": "Xa comezou. Se o hub ten un botón, prémeo agora.",
  "home.brand.unpair": "Esquecer",
  "home.brand.unpair.sure": "Esquecer este hub e os seus aparellos?",
- "home.err.nohub": "Non se atopou ningún hub na rede."
+ "home.err.nohub": "Non se atopou ningún hub na rede.",
+ "home.connect.heading": "Conectar unha marca",
+ "home.connect.brand": "Marca",
+ "home.connect.brand.hint": "Para as marcas que precisan un enderezo ou unha chave. O que precisa cada unha está entre parénteses.",
+ "home.connect.address": "Enderezo",
+ "home.connect.address.hint": "O enderezo do hub, ou a ligazón que che dá a marca – p. ex. 192.168.1.70",
+ "home.connect.user": "Nome de usuario",
+ "home.connect.key": "Chave ou contrasinal",
+ "home.connect.key.hint": "Gárdase só na casa e non se volve mostrar. Déixao baleiro para conservar a que tes.",
+ "home.connect.button": "Conectar",
+ "home.connect.need.address": "enderezo",
+ "home.connect.need.user": "nome de usuario",
+ "home.connect.need.key": "chave",
+ "home.err.notconnected": "Gardado, pero non se puido conectar. Revisa o enderezo e a chave: o estado aparece en Marcas.",
+ "home.err.nosettings": "Enche o que precisa a marca."
 }

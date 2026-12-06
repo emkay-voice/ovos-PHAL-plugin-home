@@ -42,7 +42,10 @@ def test_the_page_speaks_every_language():
         assert all(text.strip() for text in table.values()), lang
         assert "{devices}" in table["home.room.meta"], lang
         assert "{announce@home.say}" in table["home.site.meta"], lang
-    used = set(re.findall(r'"(home\.[\w.]+)"', TEXT)) | {"home.err.nohub"}
+    # the errors the manager answers, and the words of the brands' choices, are read in Python
+    answered = {"home.err.nohub", "home.err.notconnected", "home.err.nosettings"} | {
+        f"home.connect.need.{f}" for f in h.brand.SETTING_FIELDS}
+    used = set(re.findall(r'"(home\.[\w.]+)"', TEXT)) | answered
     prefixes = set(re.findall(r"@(home\.[\w.]+)\}", TEXT + " ".join(files["en-US"].values())))
     assert used <= keys
     assert all(k in used or any(k.startswith(p + ".") for p in prefixes) for k in keys)
@@ -110,4 +113,55 @@ def test_pairing_without_a_hub_says_so(bus, tmp_path):
     p, _ = manager(bus, tmp_path)
     r = ask(bus, "ovos.home.panel.pair", {"id": "lamps"})
     assert r["error"] == "home.err.nohub"
+    p.shutdown()
+
+
+class HubBrand(h.HomeBrand):
+    """A brand that is set up on the form: an address and a key."""
+    name = "hub"
+    display_name = "Some Hub"
+    settings = {"address": "host", "key": "token"}
+
+    def __init__(self, config=None, storage=None):
+        super().__init__(config, storage)
+        self.starts = []
+
+    @property
+    def paired(self):
+        return bool(self.setting("host") and self.setting("token"))
+
+    async def start(self):
+        self.starts.append((self.setting("host"), self.setting("token")))
+        if self.paired and self.setting("token") != "right":
+            raise h.BrandError("refused", "wrong key")
+
+    async def get_home(self):
+        return h.BrandHome([h.Room("r", "Stue")], [h.Device("1", "Lampe", "light", {"on_off": {}}, {"on": True}, "r")])
+
+
+def test_connecting_a_brand_on_the_page(bus, tmp_path):
+    p = h.HomePlugin(bus=bus, config={"data_dir": str(tmp_path)}, brands={"hub": HubBrand(), "lamps": LampBrand()})
+    from test_plugin import wait_for
+    assert wait_for(lambda: p.status.get("hub") == "not_paired" and p.status.get("lamps") == "ok")
+    brand = p.brands["hub"]
+    # only brands with settings are offered, with what they need
+    assert ask(bus, "ovos.home.panel.options.brands")["items"] == [{"value": "hub", "label": "Some Hub (address, key)"}]
+    row = next(b for b in ask(bus, "ovos.home.panel.brands")["items"] if b["id"] == "hub")
+    assert not row["can_pair"] and not row["can_unpair"]
+    assert ask(bus, "ovos.home.panel.brand.connect", {"brand": "hub"})["error"] == "home.err.nosettings"
+    r = ask(bus, "ovos.home.panel.brand.connect", {"brand": "hub", "address": "10.0.0.5", "key": "wrong"})
+    assert r["error"] == "home.err.notconnected" and p.status["hub"] == "error"
+    # an empty key keeps the one there; the user field isn't the brand's and is left alone
+    r = ask(bus, "ovos.home.panel.brand.connect", {"brand": "hub", "address": "", "user": "x", "key": "right"})
+    assert r["ok"] and p.status["hub"] == "ok" and brand.starts[-1] == ("10.0.0.5", "right")
+    assert "lamps:1" in {d["id"] for d in ask(bus, "ovos.home.get")["devices"]}
+    assert "hub:1" in {d["id"] for d in ask(bus, "ovos.home.get")["devices"]}
+    # kept in the brand's storage, readable only by the house – never in mycroft.conf
+    assert brand.storage.load() == {"host": "10.0.0.5", "token": "right"}
+    assert oct(brand.storage.path.stat().st_mode & 0o777) == "0o600"
+    row = next(b for b in ask(bus, "ovos.home.panel.brands")["items"] if b["id"] == "hub")
+    assert row["can_unpair"]
+    assert ask(bus, "ovos.home.panel.unpair", {"id": "hub"})["ok"]
+    assert brand.storage.load() == {} and p.status["hub"] == "not_paired"
+    assert "hub:1" not in {d["id"] for d in ask(bus, "ovos.home.get")["devices"]}
     p.shutdown()

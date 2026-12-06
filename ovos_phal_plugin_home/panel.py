@@ -7,7 +7,14 @@ same Home as the rest of the contract.
 """
 from __future__ import annotations
 
+import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Optional
+
+from .brand import SETTING_FIELDS
+
+LOCALE = Path(__file__).parent / "locale"
 
 #: the events the user can have said out loud (alarms are always said)
 ANNOUNCE = {
@@ -65,6 +72,26 @@ def words(device: dict) -> dict:
     return out
 
 
+@lru_cache(maxsize=None)
+def page_words(lang: str) -> dict:
+    """The page's strings in a language (the closest there is), for answers that are text."""
+    lang = (lang or "en-US").replace("_", "-").lower()
+    folders = {p.name.lower(): p for p in LOCALE.iterdir() if p.is_dir()}
+    folder = folders.get(lang) or next((p for n, p in folders.items() if n.split("-")[0] == lang.split("-")[0]),
+                                       folders["en-us"])
+    words = json.loads((folders["en-us"] / "controlpanel.json").read_text(encoding="utf-8"))
+    words.update(json.loads((folder / "controlpanel.json").read_text(encoding="utf-8")))
+    return words
+
+
+def house_lang() -> str:
+    try:
+        from ovos_config import Configuration
+        return Configuration().get("lang") or "en-US"
+    except Exception:  # noqa: BLE001 - no ovos-config
+        return "en-US"
+
+
 class Panel:
     """The page's answers, from the manager's home and brands."""
 
@@ -95,7 +122,7 @@ class Panel:
             items.append({
                 "id": b["name"], "name": b["display_name"], "status": b["status"],
                 "can_pair": b["pairs"] and not b["paired"],
-                "can_unpair": b["pairs"] and b["paired"],
+                "can_unpair": b["paired"] and (b["pairs"] or bool(b["settings"])),
                 "net": "internet" if b["needs_internet"] else "lan",
                 "hosts": ", ".join(b["hosts"]),
             })
@@ -137,6 +164,16 @@ class Panel:
             return {"items": [{"value": "", "label": "–"}]
                     + [{"value": r["id"], "label": r["name"]} for r in
                        sorted(self.home.rooms.values(), key=lambda r: r["name"].casefold())]}
+        if what == "brands":
+            # the brands set up on this form, each with what it needs filled in
+            words = page_words(house_lang())
+            items = []
+            for b in self.plugin.brands.values():
+                if not b.settings:
+                    continue
+                need = ", ".join(words[f"home.connect.need.{f}"] for f in SETTING_FIELDS if f in b.settings)
+                items.append({"value": b.name, "label": f"{b.display_name or b.name} ({need})"})
+            return {"items": sorted(items, key=lambda i: i["label"].casefold())}
         if what == "sites":
             return {"items": [{"value": s, "label": s} for s in sorted(self.home.overrides["sites"])]}
         return {"items": []}

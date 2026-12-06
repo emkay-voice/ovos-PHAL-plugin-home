@@ -266,8 +266,9 @@ class HueBrand(HomeBrand):
 
 ### 3.3 Config and secrets
 
-- Settings in mycroft.conf under the manager: `PHAL."ovos-PHAL-plugin-home".brands.<brand>`. A brand may ship a `controlpanel.json` that writes there.
+- Settings in mycroft.conf under the manager: `PHAL."ovos-PHAL-plugin-home".brands.<brand>`.
 - **Keys and tokens are not in mycroft.conf.** `BrandStorage` keeps them in the manager's own data folder, readable only by the OVOS user.
+- **Nobody should have to edit JSON.** A brand that needs to be told where its hub is, or a key, declares which fields of the panel's form *Connect a brand* it uses – `address`, `user` and `key` – and the name it keeps each under: `settings = {"address": "url", "key": "token"}`. What is filled in goes to `BrandStorage` (`ovos.home.panel.brand.connect`), an empty field keeps what is there, the brand is started again, and the answer says whether it connected. `self.setting("url")` reads it back – from mycroft.conf if it is there, else from the form. *Forget* on the brand's row forgets what was filled in.
 
 ### 3.4 Network
 

@@ -62,5 +62,19 @@
  "home.brand.paired": "Ja ha començat. Si el hub té un botó, prem-lo ara.",
  "home.brand.unpair": "Oblida",
  "home.brand.unpair.sure": "Vols oblidar aquest hub i els seus aparells?",
- "home.err.nohub": "No s'ha trobat cap hub a la xarxa."
+ "home.err.nohub": "No s'ha trobat cap hub a la xarxa.",
+ "home.connect.heading": "Connecta una marca",
+ "home.connect.brand": "Marca",
+ "home.connect.brand.hint": "Per a les marques que necessiten una adreça o una clau. El que necessita cadascuna és entre parèntesis.",
+ "home.connect.address": "Adreça",
+ "home.connect.address.hint": "L'adreça del hub, o l'enllaç que et dona la marca – p. ex. 192.168.1.70",
+ "home.connect.user": "Nom d'usuari",
+ "home.connect.key": "Clau o contrasenya",
+ "home.connect.key.hint": "Es desa només a casa i no es torna a mostrar. Deixa-ho buit per conservar la que tens.",
+ "home.connect.button": "Connecta",
+ "home.connect.need.address": "adreça",
+ "home.connect.need.user": "nom d'usuari",
+ "home.connect.need.key": "clau",
+ "home.err.notconnected": "Desat, però no s'ha pogut connectar. Revisa l'adreça i la clau: l'estat és a Marques.",
+ "home.err.nosettings": "Omple el que necessita la marca."
 }

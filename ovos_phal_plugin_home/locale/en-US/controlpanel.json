@@ -62,5 +62,19 @@
  "home.brand.paired": "Started. If the hub has a button, press it now.",
  "home.brand.unpair": "Forget",
  "home.brand.unpair.sure": "Forget this hub and its devices?",
- "home.err.nohub": "No hub was found on the network."
+ "home.err.nohub": "No hub was found on the network.",
+ "home.connect.heading": "Connect a brand",
+ "home.connect.brand": "Brand",
+ "home.connect.brand.hint": "For the brands that need an address or a key. What each one needs is in brackets.",
+ "home.connect.address": "Address",
+ "home.connect.address.hint": "The hub's address, or the link the brand gives you – e.g. 192.168.1.70",
+ "home.connect.user": "User name",
+ "home.connect.key": "Key or password",
+ "home.connect.key.hint": "Kept only in the house and never shown again. Leave it empty to keep the one you have.",
+ "home.connect.button": "Connect",
+ "home.connect.need.address": "address",
+ "home.connect.need.user": "user name",
+ "home.connect.need.key": "key",
+ "home.err.notconnected": "Saved, but it didn't connect. Check the address and the key – the status is under Brands.",
+ "home.err.nosettings": "Fill in what the brand needs."
 }

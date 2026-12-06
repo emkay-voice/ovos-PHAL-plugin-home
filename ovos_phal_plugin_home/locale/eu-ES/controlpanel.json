@@ -62,5 +62,19 @@
  "home.brand.paired": "Abian da. Hub-ak botoirik badu, sakatu orain.",
  "home.brand.unpair": "Ahaztu",
  "home.brand.unpair.sure": "Hub hau eta bere gailuak ahaztu?",
- "home.err.nohub": "Ez da hub-ik aurkitu sarean."
+ "home.err.nohub": "Ez da hub-ik aurkitu sarean.",
+ "home.connect.heading": "Konektatu marka bat",
+ "home.connect.brand": "Marka",
+ "home.connect.brand.hint": "Helbide edo gako bat behar duten marketarako. Bakoitzak behar duena parentesi artean dago.",
+ "home.connect.address": "Helbidea",
+ "home.connect.address.hint": "Hub-aren helbidea, edo markak ematen dizun esteka – adib. 192.168.1.70",
+ "home.connect.user": "Erabiltzaile-izena",
+ "home.connect.key": "Gakoa edo pasahitza",
+ "home.connect.key.hint": "Etxean bakarrik gordetzen da eta ez da berriro erakusten. Utzi hutsik daukazuna mantentzeko.",
+ "home.connect.button": "Konektatu",
+ "home.connect.need.address": "helbidea",
+ "home.connect.need.user": "erabiltzaile-izena",
+ "home.connect.need.key": "gakoa",
+ "home.err.notconnected": "Gordeta, baina ezin izan da konektatu. Egiaztatu helbidea eta gakoa – egoera Markak atalean dago.",
+ "home.err.nosettings": "Bete markak behar duena."
 }
