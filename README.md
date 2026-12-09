@@ -1,10 +1,10 @@
-# <img src='icon.png' card_color='#000000' width='50' height='50' style='vertical-align:bottom'/> ovos-PHAL-plugin-home
+# <img src='https://raw.githubusercontent.com/emkay-voice/ovos-PHAL-plugin-home/main/icon.png' card_color='#000000' width='50' height='50' style='vertical-align:bottom'/> ovos-PHAL-plugin-home
 
 One home for OpenVoiceOS – lights, heat, blinds, sensors, scenes and events from IKEA DIRIGERA, Philips Hue, Shelly, Home Assistant and any other hub, behind one contract on the OVOS bus. Everything stays in the house.
 
 Made for [Emkay](https://emkay.ai), but it's a plain OVOS PHAL plugin that any OpenVoiceOS can use.
 
-> The manager works with the [demo house](https://github.com/emkay-voice/ovos-home-plugin-demo), [IKEA DIRIGERA](https://github.com/emkay-voice/ovos-home-plugin-dirigera), [Philips Hue](https://github.com/emkay-voice/ovos-home-plugin-hue), [Shelly](https://github.com/emkay-voice/ovos-home-plugin-shelly) and [Home Assistant](https://github.com/emkay-voice/ovos-home-plugin-homeassistant). The brands are tested against data from real hubs; reports from your own are very welcome. The contract is **[SPEC.md](SPEC.md)** – ideas are welcome in [the issues](https://github.com/emkay-voice/emkay-home/issues/34).
+> The manager works with the [demo house](https://github.com/emkay-voice/ovos-home-plugin-demo), [IKEA DIRIGERA](https://github.com/emkay-voice/ovos-home-plugin-dirigera), [Philips Hue](https://github.com/emkay-voice/ovos-home-plugin-hue), [Shelly](https://github.com/emkay-voice/ovos-home-plugin-shelly) and [Home Assistant](https://github.com/emkay-voice/ovos-home-plugin-homeassistant). The brands are tested against data from real hubs; reports from your own are very welcome. The contract is **[SPEC.md](https://github.com/emkay-voice/ovos-PHAL-plugin-home/blob/main/SPEC.md)** – ideas are welcome in [the issues](https://github.com/emkay-voice/emkay-home/issues/34).
 
 ## How it fits together
 
@@ -28,7 +28,7 @@ Made for [Emkay](https://emkay.ai), but it's a plain OVOS PHAL plugin that any O
 - **Live changes** (`ovos.home.changed`) and **events** (`ovos.home.event`) – leaks and smoke are always said everywhere, everything else only when turned on, and never on a device set to stay quiet.
 - **Pairing, rooms, names and aliases** for the control panel.
 
-All messages, fields and units are in [SPEC.md](SPEC.md).
+All messages, fields and units are in [SPEC.md](https://github.com/emkay-voice/ovos-PHAL-plugin-home/blob/main/SPEC.md).
 
 ## In the control panel
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-PHAL-plugin-home"
-version = "0.2.2"
+version = "0.2.3"
 description = "OpenVoiceOS PHAL plugin: one home for OVOS - lights, heat, sensors, scenes and events from IKEA, Hue, Shelly, Home Assistant and more behind one bus contract, all in the house"
 readme = "README.md"
 license = {text = "Apache-2.0"}
