@@ -121,6 +121,7 @@ Every response to `ovos.home.get` carries `"contract": "0.1"`, so skills can tel
 | `ovos.home.find` | `{text, kind?, site_id?}` | `{match, candidates}` – see below |
 | `ovos.home.device.get` | `{id}` | `{device}` |
 | `ovos.home.room.get` | `{id}` | `{room, devices}` |
+| `ovos.home.site.get` | `{site_id?}` (default: the session's) | `{site_id, room, room_id, announce, contract}` – the room an OVOS device or satellite stands in (its name, or empty), and whether it says what happens in the house |
 
 #### Finding what the user means: `ovos.home.find`
 

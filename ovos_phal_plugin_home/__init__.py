@@ -86,6 +86,7 @@ class HomePlugin(PHALPlugin):
             "ovos.home.find": self.handle_find,
             "ovos.home.device.get": self.handle_device_get,
             "ovos.home.room.get": self.handle_room_get,
+            "ovos.home.site.get": self.handle_site_get,
             "ovos.home.set": self.handle_set,
             "ovos.home.scene.activate": self.handle_scene,
             "ovos.home.brands.get": self.handle_brands,
@@ -256,6 +257,19 @@ class HomePlugin(PHALPlugin):
         if room is None:
             raise HomeError("unknown_room", rid)
         return {"ok": True, "room": room, "devices": devices}
+
+    def handle_site_get(self, message):
+        """Which room an OVOS device or satellite stands in, for any skill
+        (SPEC.md 2.1): the one asked for, else the one that asks."""
+        d = message.data or {}
+        session = (message.context or {}).get("session")
+        site = d.get("site_id") or (session.get("site_id") if isinstance(session, dict) else None) or ""
+        with self.lock:
+            rid = self.home.site_room(site) or ""
+            room = self.home.rooms.get(rid, {}).get("name", "") if rid else ""
+            announce = self.home.overrides["sites"].get(site, {}).get("announce", True)
+        return {"ok": True, "site_id": site, "room": room, "room_id": rid,
+                "announce": announce is not False, "contract": CONTRACT}
 
     def handle_set(self, message):
         d = message.data
