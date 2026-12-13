@@ -67,6 +67,21 @@ def test_find_scene_and_site(bus, tmp_path):
     p.shutdown()
 
 
+
+def test_which_room_a_device_stands_in(bus, tmp_path):
+    """ovos.home.site.get (#1): for any skill, by site_id or the session's."""
+    p, _ = manager(bus, tmp_path)
+    ask(bus, "ovos.home.site.update", {"site_id": "k", "room": "home:køkken", "announce": False})
+    r = ask(bus, "ovos.home.site.get", {"site_id": "k"})
+    assert r["ok"] and r["room_id"] == "home:køkken" and r["room"] and not r["announce"]
+    assert r["contract"] == "0.1"
+    bus.emit(Message("ovos.home.site.get", {}, {"session": {"site_id": "k"}}))
+    assert bus.last("ovos.home.site.get.response").data["room_id"] == "home:køkken"
+    r = ask(bus, "ovos.home.site.get", {"site_id": "bedroom-emkay"})
+    assert r == {"ok": True, "site_id": "bedroom-emkay", "room": "", "room_id": "", "announce": True,
+                 "contract": "0.1"}
+    p.shutdown()
+
 def test_events_from_a_brand(bus, tmp_path):
     p, brand = manager(bus, tmp_path)
     brand.event("leak.detected", "4")
