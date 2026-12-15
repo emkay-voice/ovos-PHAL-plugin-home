@@ -156,7 +156,8 @@ class Home:
                 }
             for s in bh.scenes:
                 fid = full(brand, s.id)
-                scenes[fid] = {"id": fid, "brand": brand, "name": s.name, "aliases": [],
+                scenes[fid] = {"id": fid, "brand": brand, "name": s.name,
+                               "aliases": list(dict.fromkeys(getattr(s, "aliases", []) or [])),
                                "room": brand_room.get(full(brand, s.room)) if s.room else None}
 
         self.rooms, self.devices, self.scenes = rooms, devices, scenes

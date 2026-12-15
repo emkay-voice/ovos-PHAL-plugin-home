@@ -103,6 +103,13 @@ def test_find_a_scene_and_nothing(tmp_path):
     assert h.find("tørretumbler")["match"] is None
 
 
+def test_a_scene_is_found_by_the_brands_alias(tmp_path):
+    from ovos_phal_plugin_home import Scene
+    h = home_with(tmp_path, LampBrand(scenes=[Scene("s1", "Godnat", None, ["sengetid", "bedtime"])]))
+    assert h.find("sengetid") == {"ok": True, "match": "lamps:s1", "type": "scene", "candidates": []}
+    assert h.as_dict()["scenes"][0]["aliases"] == ["sengetid", "bedtime"]
+
+
 def test_an_alias_settles_it(tmp_path):
     h = home_with(tmp_path, LampBrand())
     h.add_alias("lamps:1", "lampen over bordet")
