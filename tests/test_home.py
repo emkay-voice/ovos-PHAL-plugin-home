@@ -110,6 +110,15 @@ def test_a_scene_is_found_by_the_brands_alias(tmp_path):
     assert h.as_dict()["scenes"][0]["aliases"] == ["sengetid", "bedtime"]
 
 
+def test_a_name_said_exactly_beats_a_part_of_it(tmp_path):
+    from ovos_phal_plugin_home import Scene
+    brand = LampBrand(scenes=[Scene("s2", "Start air conditioner", None, ["varmen i bilen"])])
+    brand.devs.append(Device("5", "Bilvarme", "climate", {"target_temperature": {}}, {}, None, True, ["bilen"]))
+    h = home_with(tmp_path, brand)
+    assert h.find("varmen i bilen")["match"] == "lamps:s2"
+    assert h.find("bilen")["match"] == "lamps:5"
+
+
 def test_an_alias_settles_it(tmp_path):
     h = home_with(tmp_path, LampBrand())
     h.add_alias("lamps:1", "lampen over bordet")
