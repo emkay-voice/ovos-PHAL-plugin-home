@@ -103,7 +103,7 @@ New capabilities are added to this table in a new contract version. A brand may 
 {"id": "dirigera:scene-5", "brand": "dirigera", "name": "Godnat", "aliases": [], "room": null}
 ```
 
-Scenes come from the brands (IKEA's and Hue's own scenes). Scenes the manager makes itself, across brands, are a later version.
+Scenes come from the brands (IKEA's and Hue's own scenes), with the aliases the brand knows them by (`Scene.aliases`, e.g. Home Assistant's). Scenes the manager makes itself, across brands, are a later version.
 
 ---
 

@@ -81,6 +81,7 @@ class Scene:
     id: str
     name: str
     room: Optional[str] = None
+    aliases: list[str] = field(default_factory=list)   # other names the brand knows it by
 
 
 @dataclass
