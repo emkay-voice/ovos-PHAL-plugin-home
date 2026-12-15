@@ -61,7 +61,7 @@ Everything stays in the house: brands talk to devices and hubs on the LAN. A bra
 }
 ```
 
-- **`kind`** is what it is, for grouping and for "turn off all the lights": `light`, `outlet`, `switch`, `blind`, `climate`, `air_purifier`, `fan`, `sensor`, `button`, `other`.
+- **`kind`** is what it is, for grouping and for "turn off all the lights": `light`, `outlet`, `switch`, `blind`, `climate`, `air_purifier`, `fan`, `sensor`, `button`, `vacuum`, `other`. A `vacuum`'s `on` is cleaning; turning it off sends it back to its dock.
 - **`capabilities`** is what it can do. The skill and the panel go by capabilities, not by kind – a new kind of device fits in as long as its capabilities are known.
 
 ### 1.4 Capabilities, state and units
