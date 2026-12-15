@@ -238,7 +238,10 @@ class Home:
 
         found.sort(key=lambda f: -f[0])
         best = found[0]
-        if len(found) == 1 or best[0] - found[1][0] >= match.MARGIN:
+        # a name said exactly as it is ("varmen i bilen" is the button's alias)
+        # beats one that only fits part of what was said ("bilen")
+        exact = best[0] >= match.EXACT > found[1][0] if len(found) > 1 else False
+        if len(found) == 1 or exact or best[0] - found[1][0] >= match.MARGIN:
             return {"ok": True, "match": best[1], "type": best[2], "candidates": []}
         close = [f for f in found if best[0] - f[0] < match.MARGIN][:5]
         return {"ok": True, "match": None, "type": None,

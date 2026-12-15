@@ -24,6 +24,8 @@ _WORD = re.compile(r"[\w]+", re.UNICODE)
 THRESHOLD = 0.75
 #: two matches closer than this are too close to choose between
 MARGIN = 0.1
+#: a score this high is the name or an alias said exactly, word for word
+EXACT = 0.999
 
 
 def words(text: str) -> list[str]:
