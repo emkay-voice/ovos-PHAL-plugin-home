@@ -1,0 +1,123 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  ovos.home.brand.pair.status:
+    when: while pairing a hub – press its button, paired, or failed
+    data: '{brand, hub, status: press_button | paired | failed, error?}'
+  ovos.home.changed:
+    when: devices' state changed, reported by a brand or after a set
+    data:
+      devices: '[{id, state}] – only what changed'
+  ovos.home.event:
+    when: a brand reports an event (door opened, motion, leak, smoke, a button, battery low, device (un)available)
+    data: the event enriched with the device's name, room and severity (SPEC.md 2.4)
+  ovos.home.updated:
+    when: a brand's whole home (rooms, devices, scenes) was read again
+    data:
+      brand: the brand that was read
+listens:
+  ovos.home.announce.update:
+    does: sets which events are announced, per type and room
+    data: '{rules}'
+  ovos.home.brand.discover:
+    does: looks for a brand's hubs and devices on the LAN
+    data: '{brand}'
+    reply: '{hubs: [{id, name, paired}]}'
+  ovos.home.brand.pair:
+    does: starts pairing with a hub; progress comes as ovos.home.brand.pair.status
+    data: '{brand, hub}'
+  ovos.home.brand.unpair:
+    does: forgets a hub and its key
+    data: '{brand, hub}'
+  ovos.home.brands.get:
+    does: answers with the installed brands, their status, whether paired and whether they need the internet
+  ovos.home.device.get:
+    does: answers with one device
+    data: '{id}'
+    reply: '{device}'
+  ovos.home.device.update:
+    does: sets a device's name, aliases or room; add_alias remembers what the user called it after a "which one?"
+    data: '{id, name?, aliases?, room?} or {id, add_alias}'
+  ovos.home.find:
+    does: finds what the user means by a name, a room or a kind – the match, or candidates for "which one?"
+    data: '{text, kind?, site_id?}'
+    reply: '{match, candidates} – see below'
+  ovos.home.get:
+    does: answers with the whole home – rooms, devices, scenes, brands and the contract version
+    reply: '{rooms, devices, scenes, brands, contract}'
+  ovos.home.panel.announce.get:
+    does: 'control panel: which events are announced, per type and room'
+  ovos.home.panel.announce.set:
+    does: 'control panel: saves which events are announced'
+  ovos.home.panel.blank:
+    does: 'control panel: an empty answer, for a form that starts blank'
+  ovos.home.panel.brand.connect:
+    does: 'control panel: saves a brand''s connection settings and connects'
+  ovos.home.panel.brands:
+    does: 'control panel: the installed brands, their status and whether paired'
+  ovos.home.panel.device.rename:
+    does: 'control panel: renames a device'
+    data: '{id, name}'
+  ovos.home.panel.device.room:
+    does: 'control panel: moves a device to a room (or none)'
+    data: '{device, room}'
+  ovos.home.panel.devices:
+    does: 'control panel: the devices, with room and state in words'
+  ovos.home.panel.options.brands:
+    does: 'control panel: the brands as choices for a form'
+  ovos.home.panel.options.devices:
+    does: 'control panel: the devices as choices for a form'
+  ovos.home.panel.options.rooms:
+    does: 'control panel: the rooms as choices for a form'
+  ovos.home.panel.options.sites:
+    does: 'control panel: the sites as choices for a form'
+  ovos.home.panel.pair:
+    does: 'control panel: starts pairing a brand''s hub'
+  ovos.home.panel.room.add:
+    does: 'control panel: adds a room'
+    data: '{name}'
+    reply: '{ok, id}'
+  ovos.home.panel.room.rename:
+    does: 'control panel: renames a room'
+    data: '{id, name}'
+  ovos.home.panel.rooms:
+    does: 'control panel: the rooms and how many devices each has'
+  ovos.home.panel.site.set:
+    does: 'control panel: which room a device stands in, and whether it announces'
+    data: '{site, room, announce}'
+  ovos.home.panel.sites:
+    does: 'control panel: the OVOS devices and satellites, the room each stands in and whether it announces'
+  ovos.home.panel.status:
+    does: 'control panel: the home in numbers – brands, devices, rooms'
+  ovos.home.panel.toggle:
+    does: 'control panel: turns a device on or off'
+    data: '{id}'
+  ovos.home.panel.unpair:
+    does: 'control panel: forgets a brand''s hub'
+    data: '{id}'
+  ovos.home.room.get:
+    does: answers with one room and its devices
+    data: '{id}'
+    reply: '{room, devices}'
+  ovos.home.room.update:
+    does: renames, merges or splits rooms, or adds one (no id)
+    data: '{id, name?, aliases?, merge_with?, split?}, or {name} without id'
+  ovos.home.scene.activate:
+    does: activates a scene through its brand
+    data: '{id}'
+    reply: '{ok, error?}'
+  ovos.home.set:
+    does: changes devices – absolute or relative values, checked against each capability, for devices, a room or
+      a kind
+    data: '{target: {devices?, rooms?, kind?}, set?: {capability: value}, change?: {capability: delta}, transition_ms?}'
+    reply: '{ok, results: [{id, ok, error?}]}'
+  ovos.home.site.get:
+    does: 'Which room an OVOS device or satellite stands in, for any skill (SPEC.md 2.1): the one asked for, else
+      the one that asks.'
+    data: '{site_id?} (default: the session''s)'
+    reply: '{site_id, room, room_id, announce, contract} – the room an OVOS device or satellite stands in (its name,
+      or empty), and whether it says what happens in the house'
+  ovos.home.site.update:
+    does: sets which room an OVOS device or satellite stands in, and whether it says what happens in the house
+    data: '{site_id, room?, announce?}'
