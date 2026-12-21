@@ -54,6 +54,7 @@ class Home:
         self.rooms: dict[str, dict] = {}
         self.devices: dict[str, dict] = {}
         self.scenes: dict[str, dict] = {}
+        self.people: dict[str, dict] = {}
         self.rebuild()
 
     # ---- the user's own changes, kept between restarts ----------------------
@@ -161,12 +162,44 @@ class Home:
                                "room": brand_room.get(full(brand, s.room)) if s.room else None}
 
         self.rooms, self.devices, self.scenes = rooms, devices, scenes
+        self.people = self._merge_people()
+
+    def _merge_people(self) -> dict:
+        """The people the brands know, one per name: home if any brand says so,
+        away if those that know all say so. Home or away - never where."""
+        people: dict[str, dict] = {}
+        for brand, bh in sorted(self.brands.items()):
+            for p in getattr(bh, "people", None) or []:
+                if not p.name:
+                    continue
+                pid = f"person:{slug(p.name)}"
+                person = people.setdefault(pid, {"id": pid, "name": p.name, "aliases": [], "home": None,
+                                                 "since": None, "sources": []})
+                person["sources"].append(full(brand, p.id))
+                person["aliases"] = list(dict.fromkeys([*person["aliases"], *(p.aliases or [])]))
+                if p.home is None:
+                    continue
+                if person["home"] is None or (p.home and not person["home"]):
+                    person["home"], person["since"] = bool(p.home), p.since
+                elif bool(p.home) == person["home"] and p.since and (person["since"] or 0) < p.since:
+                    person["since"] = p.since
+        return people
+
+    def people_moved(self, before: dict) -> list[tuple[str, dict]]:
+        """Who came home or left since `before` (an earlier self.people)."""
+        moved = []
+        for pid, p in self.people.items():
+            was = (before.get(pid) or {}).get("home")
+            if was is not None and p["home"] is not None and was != p["home"]:
+                moved.append(("person.arrived" if p["home"] else "person.left", p))
+        return moved
 
     def as_dict(self) -> dict:
         return {
             "rooms": list(self.rooms.values()),
             "devices": list(self.devices.values()),
             "scenes": list(self.scenes.values()),
+            "people": copy.deepcopy(list(self.people.values())),
             "sites": copy.deepcopy(self.overrides["sites"]),
             "contract": CONTRACT,
         }

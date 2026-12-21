@@ -85,10 +85,21 @@ class Scene:
 
 
 @dataclass
+class Person:
+    """Someone the brand knows is home or away - nothing more: never where."""
+    id: str
+    name: str
+    home: Optional[bool] = None          # None: the brand doesn't know now
+    since: Optional[float] = None        # when it last changed (epoch seconds)
+    aliases: list[str] = field(default_factory=list)
+
+
+@dataclass
 class BrandHome:
     rooms: list[Room] = field(default_factory=list)
     devices: list[Device] = field(default_factory=list)
     scenes: list[Scene] = field(default_factory=list)
+    people: list[Person] = field(default_factory=list)
 
 
 @dataclass

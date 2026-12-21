@@ -184,3 +184,41 @@ def test_the_rest_only_when_turned_on_and_not_where_its_quiet(tmp_path):
     h.update_site("kids-emkay", announce=False)
     ev = h.enrich_event("lamps", {"type": "contact.opened", "device": "4"})
     assert ev["announce"] and ev["quiet_sites"] == ["kids-emkay"]
+
+
+class Family(LampBrand):
+    name = "family"
+
+    def __init__(self, people):
+        super().__init__(rooms=[], devices=[], scenes=[])
+        self.people = people
+
+    async def get_home(self):
+        return BrandHome([], [], [], list(self.people))
+
+
+def test_people_are_one_per_name_and_home_if_any_brand_says_so(tmp_path):
+    from ovos_phal_plugin_home import Person
+    a = Family([Person("person.mor", "Mor", True, 100.0), Person("person.far", "Far", False, 50.0)])
+    b = Family([Person("presence-1", "mor", False, 200.0), Person("p2", "Sonia", None)])
+    b.name = "hubitat"
+    h = home_with(tmp_path, a, b)
+    assert h.people["person:mor"]["home"] is True and h.people["person:mor"]["since"] == 100.0
+    assert h.people["person:mor"]["sources"] == ["family:person.mor", "hubitat:presence-1"]
+    assert h.people["person:far"]["home"] is False
+    assert h.people["person:sonia"]["home"] is None
+    assert [p["name"] for p in h.as_dict()["people"]] == ["Mor", "Far", "Sonia"]
+
+
+def test_who_came_and_who_left(tmp_path):
+    from ovos_phal_plugin_home import Person
+    fam = Family([Person("1", "Mor", False), Person("2", "Far", True)])
+    h = home_with(tmp_path, fam)
+    before = dict(h.people)
+    fam.people = [Person("1", "Mor", True, 300.0), Person("2", "Far", False, 300.0)]
+    h.set_brand_home("family", asyncio.run(fam.get_home()))
+    assert [(t, p["name"]) for t, p in h.people_moved(before)] == [("person.arrived", "Mor"), ("person.left", "Far")]
+
+
+def test_a_home_without_people_has_an_empty_list(tmp_path):
+    assert home_with(tmp_path, LampBrand()).as_dict()["people"] == []

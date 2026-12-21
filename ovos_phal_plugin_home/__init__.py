@@ -30,7 +30,7 @@ from ovos_plugin_manager.phal import PHALPlugin
 from ovos_utils.log import LOG
 
 from .brand import (CONTRACT, ENTRY_POINT_GROUP, BrandError, BrandHome, BrandStorage,
-                    Device, FoundHub, HomeBrand, Result, Room, Scene)
+                    Device, FoundHub, HomeBrand, Person, Result, Room, Scene)
 from .home import Home, HomeError
 from .panel import Panel
 
@@ -178,9 +178,17 @@ class HomePlugin(PHALPlugin):
             LOG.error(f"{PLUGIN}: {name} couldn't tell its home: {e}")
             return
         with self.lock:
+            before = dict(self.home.people)
             self.home.set_brand_home(name, home)
+            moved = self.home.people_moved(before)
         self.status[name] = "ok"
         self.bus.emit(Message("ovos.home.updated", {"brand": name}))
+        for etype, person in moved:
+            # someone came home or left: said nowhere by default (an info event)
+            with self.lock:
+                ev = self.home.enrich_event(name, {"type": etype, "data": {
+                    "person": person["id"], "name": person["name"], "since": person["since"]}})
+            self.bus.emit(Message("ovos.home.event", ev))
 
     def _brand_updated(self, name: str, updates: list[dict]) -> None:
         changed = []

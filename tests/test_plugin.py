@@ -106,3 +106,24 @@ def test_names_and_rooms_from_the_panel(bus, tmp_path):
     assert ask(bus, "ovos.home.device.update", {"id": "lamps:1", "add_alias": "lampen over bordet"})["ok"]
     assert ask(bus, "ovos.home.find", {"text": "lampen over bordet"})["match"] == "lamps:1"
     p.shutdown()
+
+
+def test_someone_comes_home(bus, tmp_path):
+    from ovos_phal_plugin_home import BrandHome, Person
+
+    class Family(LampBrand):
+        name = "family"
+        people = [Person("person.mor", "Mor", False, 10.0)]
+
+        async def get_home(self):
+            return BrandHome(list(self.rooms), list(self.devs), list(self.scns), list(self.people))
+
+    p, brand = manager(bus, tmp_path, Family())
+    assert ask(bus, "ovos.home.get")["people"][0]["home"] is False
+    brand.people = [Person("person.mor", "Mor", True, 20.0)]
+    brand.home_changed()
+    assert wait_for(lambda: bus.last("ovos.home.event") is not None)
+    ev = bus.last("ovos.home.event").data
+    assert ev["type"] == "person.arrived" and ev["data"]["name"] == "Mor" and ev["announce"] is False
+    assert ask(bus, "ovos.home.get")["people"][0]["home"] is True
+    p.shutdown()
