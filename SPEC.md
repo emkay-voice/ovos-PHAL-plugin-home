@@ -93,6 +93,9 @@ Units are fixed in the contract. Brands convert; the skill converts for speech (
 | `battery` | `battery` | % | no |
 | `power` | `power` | W | no |
 | `energy` | `energy` | kWh (total) | no |
+| `charging` | `charging` | bool – a car or anything with a battery being charged now | no |
+| `plugged` | `plugged` | bool – the charging cable is in | no |
+| `range` | `range` | km – how far a car gets on what is in it | no |
 | `button` | – | events only (part 2.4) | – |
 
 New capabilities are added to this table in a new contract version. A brand may put extra brand-specific data under `state.extra`, which nobody else may rely on.

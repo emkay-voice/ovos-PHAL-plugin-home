@@ -49,7 +49,8 @@ SETTABLE = {
 
 #: capabilities that are only read
 READ_ONLY = {"temperature", "humidity", "pm25", "co2", "voc", "illuminance", "contact",
-             "motion", "leak", "smoke", "battery", "power", "energy", "button"}
+             "motion", "leak", "smoke", "battery", "power", "energy", "button",
+             "charging", "plugged", "range"}
 
 CAPABILITIES = set(SETTABLE.values()) | READ_ONLY
 
