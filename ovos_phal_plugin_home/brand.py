@@ -33,7 +33,7 @@ CONTRACT = "0.1"
 
 #: kinds of device (SPEC.md 1.3)
 KINDS = {"light", "outlet", "switch", "blind", "climate", "air_purifier", "fan",
-         "sensor", "button", "vacuum", "other"}
+         "sensor", "button", "vacuum", "plant", "weather", "other"}
 
 #: settable state field -> the capability a device needs for it (SPEC.md 1.4)
 SETTABLE = {
@@ -50,7 +50,7 @@ SETTABLE = {
 #: capabilities that are only read
 READ_ONLY = {"temperature", "humidity", "pm25", "co2", "voc", "illuminance", "contact",
              "motion", "leak", "smoke", "battery", "power", "energy", "button",
-             "charging", "plugged", "range"}
+             "charging", "plugged", "range", "soil_moisture", "thirsty", "price", "condition"}
 
 CAPABILITIES = set(SETTABLE.values()) | READ_ONLY
 

@@ -29,6 +29,7 @@ UNITS = [
     ("brightness", "{} %"), ("position", "{} %"), ("temperature", "{} °C"),
     ("target_temperature", "→ {} °C"), ("humidity", "{} %"), ("pm25", "{} µg/m³"),
     ("co2", "{} ppm"), ("power", "{} W"), ("battery", "🔋 {} %"), ("range", "{} km"),
+    ("soil_moisture", "🪴 {} %"), ("price", "{} /kWh"),
 ]
 
 
