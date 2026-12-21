@@ -93,6 +93,9 @@ Units are fixed in the contract. Brands convert; the skill converts for speech (
 | `battery` | `battery` | % | no |
 | `power` | `power` | W | no |
 | `energy` | `energy` | kWh (total) | no |
+| `charging` | `charging` | bool – a car or anything with a battery being charged now | no |
+| `plugged` | `plugged` | bool – the charging cable is in | no |
+| `range` | `range` | km – how far a car gets on what is in it | no |
 | `button` | – | events only (part 2.4) | – |
 
 New capabilities are added to this table in a new contract version. A brand may put extra brand-specific data under `state.extra`, which nobody else may rely on.
@@ -104,6 +107,20 @@ New capabilities are added to this table in a new contract version. A brand may 
 ```
 
 Scenes come from the brands (IKEA's and Hue's own scenes), with the aliases the brand knows them by (`Scene.aliases`, e.g. Home Assistant's). Scenes the manager makes itself, across brands, are a later version.
+
+### 1.6 People
+
+```json
+{"id": "person:mor", "name": "Mor", "aliases": [], "home": true, "since": 1797807456.7, "sources": ["homeassistant:person.mor"]}
+```
+
+Someone a brand knows is home or away (Home Assistant's persons, Hubitat's presence sensors, Homey's users). **Home or away – never where**: no zones, places or positions cross the contract.
+
+- One person per name across the brands (`person:<slug>`).
+- `home` is true if any brand says so, false if every brand that knows says away, and null if none knows right now.
+- `since` is when it last changed, if the brand knows.
+
+Optional: a brand that knows no people has none, and a home without people gives `"people": []`.
 
 ---
 
@@ -117,7 +134,7 @@ Every response to `ovos.home.get` carries `"contract": "0.1"`, so skills can tel
 
 | Message | Data | Response |
 |---|---|---|
-| `ovos.home.get` | – | `{rooms, devices, scenes, brands, contract}` |
+| `ovos.home.get` | – | `{rooms, devices, scenes, people, brands, contract}` |
 | `ovos.home.find` | `{text, kind?, site_id?}` | `{match, candidates}` – see below |
 | `ovos.home.device.get` | `{id}` | `{device}` |
 | `ovos.home.room.get` | `{id}` | `{room, devices}` |
@@ -191,6 +208,7 @@ Response: `{"ok": true, "results": [{"id": "dirigera:1a2b3c", "ok": true}, …]}
 | `button.pressed` | info | `{"button": "1", "action": "press" \| "double" \| "long" \| "release"}` |
 | `battery.low` | notice | `{"battery": 9}` |
 | `device.unavailable` / `device.available` | notice | – |
+| `person.arrived` / `person.left` | info | `{"person": "person:mor", "name": "Mor", "since": …}` |
 
 - **`announce`** is decided by the manager from the user's settings, so all OVOS devices agree on what is said. Defaults: `alarm` on, everything else off. The skill says it, in the user's language – the manager has no spoken text.
 - **Where it is said**: alarms on every OVOS device, always. Everything else only on devices where "Say what happens in the house here" is on (`ovos.home.site.update` with `announce: true|false`): the event lists those that are off in `quiet_sites`, and the skill on such a device stays quiet.
@@ -252,7 +270,7 @@ class HueBrand(HomeBrand):
     async def unpair(self, hub_id): ...
 
     # the home
-    async def get_home(self) -> BrandHome: ...   # rooms, devices, scenes as in part 1, own ids
+    async def get_home(self) -> BrandHome: ...   # rooms, devices, scenes (and people, 1.6) as in part 1, own ids
     async def set(self, changes, transition_ms=None) -> list[Result]: ...
     async def activate_scene(self, scene_id) -> Result: ...
 ```
