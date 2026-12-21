@@ -61,7 +61,7 @@ Everything stays in the house: brands talk to devices and hubs on the LAN. A bra
 }
 ```
 
-- **`kind`** is what it is, for grouping and for "turn off all the lights": `light`, `outlet`, `switch`, `blind`, `climate`, `air_purifier`, `fan`, `sensor`, `button`, `vacuum`, `other`. A `vacuum`'s `on` is cleaning; turning it off sends it back to its dock.
+- **`kind`** is what it is, for grouping and for "turn off all the lights": `light`, `outlet`, `switch`, `blind`, `climate`, `air_purifier`, `fan`, `sensor`, `button`, `vacuum`, `plant`, `weather`, `other`. A `vacuum`'s `on` is cleaning; turning it off sends it back to its dock.
 - **`capabilities`** is what it can do. The skill and the panel go by capabilities, not by kind – a new kind of device fits in as long as its capabilities are known.
 
 ### 1.4 Capabilities, state and units
@@ -96,6 +96,12 @@ Units are fixed in the contract. Brands convert; the skill converts for speech (
 | `charging` | `charging` | bool – a car or anything with a battery being charged now | no |
 | `plugged` | `plugged` | bool – the charging cable is in | no |
 | `range` | `range` | km – how far a car gets on what is in it | no |
+| `soil_moisture` | `soil_moisture` | % – the soil in a plant's pot | no |
+| `thirsty` | `thirsty` | bool – a plant that needs water (its sensor's own judgement) | no |
+| `price` | `price` | the price of a kWh now, in the capability's `currency` (`{"currency": "DKK"}`) | no |
+| `condition` | `condition` | the weather now: `clear`, `partly_cloudy`, `cloudy`, `fog`, `rain`, `snow`, `storm` or `wind` | no |
+
+A `plant` is read only: its soil and whether it is thirsty (and light or temperature where its sensor has them). A `weather` is the weather outside, as a hub or a weather service tells it: `condition` and, where known, `temperature` and `humidity`. A `price` is shown as it comes, with its currency – the home never works out what something costs.
 | `button` | – | events only (part 2.4) | – |
 
 New capabilities are added to this table in a new contract version. A brand may put extra brand-specific data under `state.extra`, which nobody else may rely on.
